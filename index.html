@@ -105,35 +105,30 @@ a{color:var(--accent)}
 .subtabs{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px}
 .subtabs button{flex:none;border:1px solid var(--line);background:var(--card);padding:6px 13px;font-size:.88rem;color:var(--muted);border-radius:8px;min-height:36px}
 .subtabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
-/* ---------- 玻璃：每个内容框是一块玻璃 ----------
-   层次：背景色团（被玻璃折射）→ 模糊 → 半透明底 → 左上高光 → 边缘光 → 内高光/投影。 */
+/* ---------- 玻璃观感：背景色团 + 半透明渐变，去掉逐卡片实时模糊 ----------
+   卡片用渐变和高光边模拟玻璃；只有弹层保留一层轻模糊。滚动和点击不再触发大面积重绘。 */
 html{background:var(--bg);touch-action:manipulation}
 body{background:none}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(260px 260px at 12% 6%,rgba(194,59,59,.30),transparent 70%),radial-gradient(300px 300px at 100% 24%,rgba(47,95,158,.28),transparent 70%),radial-gradient(280px 280px at 0% 60%,rgba(47,122,90,.24),transparent 70%),radial-gradient(320px 320px at 90% 92%,rgba(124,74,120,.26),transparent 70%),var(--bg)}
 .topbar,.tabbar{background:rgba(246,247,249,.92);border-color:rgba(27,34,48,.06);box-shadow:none}
-.card,.tile{position:relative;border:0;
-  background:radial-gradient(120% 90% at 0% 0%,rgba(255,255,255,.78),rgba(255,255,255,0) 55%),linear-gradient(160deg,rgba(255,255,255,.56),rgba(255,255,255,.28));
-  -webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);
-  box-shadow:0 8px 24px rgba(27,34,48,.10),0 1px 2px rgba(27,34,48,.06),inset 0 1px 1px rgba(255,255,255,.95),inset 1px 0 1px rgba(255,255,255,.5),inset 0 -1px 1px rgba(255,255,255,.35)}
-.card::before,.tile::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
-  background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(255,255,255,.12) 38%,rgba(255,255,255,.08) 62%,rgba(255,255,255,.65));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-.card.tight{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.card.tight::before{display:none}
+.card,.tile{position:relative;border:1px solid rgba(255,255,255,.55);
+  background:radial-gradient(120% 90% at 0% 0%,rgba(255,255,255,.82),rgba(255,255,255,0) 58%),linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.34));
+  box-shadow:0 4px 12px rgba(27,34,48,.08),inset 0 1px 1px rgba(255,255,255,.9)}
+.card.tight{background:none;box-shadow:none;border-color:transparent}
 .tile{overflow:hidden}
 .tile::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-  background:radial-gradient(circle 90px at var(--rx,50%) var(--ry,50%),rgba(255,255,255,.9),rgba(255,255,255,0));opacity:0;transition:opacity .35s}
+  background:radial-gradient(circle 90px at var(--rx,50%) var(--ry,50%),rgba(255,255,255,.8),rgba(255,255,255,0) 72%);opacity:0;transition:opacity .2s}
 .tile:active::after{opacity:1;transition:opacity .05s}
 .btn,.chip,.subtabs button,.linkbtn{background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.5));border:1px solid rgba(255,255,255,.9);box-shadow:0 2px 6px rgba(27,34,48,.08),inset 0 1px 0 #fff}
 .btn.ghost{background:transparent;box-shadow:none}
 .btn.pri,.chip.on,.subtabs button.on{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0)),var(--accent);border-color:var(--accent);box-shadow:0 3px 8px rgba(27,34,48,.18),inset 0 1px 0 rgba(255,255,255,.45)}
 textarea,input,select{background:rgba(255,255,255,.72)}
 .article-wrap{background:rgba(255,255,255,.93)}
-.sheet-in{background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 1px #fff}
-/* 省电模式：关掉实时模糊，保留高光和边缘光 */
-html.lite .card,html.lite .tile,html.lite .sheet-in{-webkit-backdrop-filter:none;backdrop-filter:none}
-html.lite .card{background:radial-gradient(120% 90% at 0% 0%,rgba(255,255,255,.9),rgba(255,255,255,0) 55%),rgba(255,255,255,.7)}
+.sheet-in{background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 1px 1px #fff}
+/* 省电模式：连弹层的模糊也关掉 */
+html.lite .sheet-in{-webkit-backdrop-filter:none;backdrop-filter:none}
+html.lite .card,html.lite .tile{background:rgba(255,255,255,.78)}
 html.lite .card.tight{background:none}
 
 /* ---------- 交互动效：只用 transform / opacity ---------- */
@@ -203,9 +198,11 @@ function getDay(){if(!S.daily[today()])S.daily[today()]={};return S.daily[today(
 let tab='today',sub={read:'模板',write:'结构'};
 let ui={article:0,openTpl:'',openAcc:{},writeFilter:'全部',reveal:{},shuffle:0,editScore:null,drafts:{},hits:{},chk:{},wt:'',wl:'',fold:false,top:false,just:null,wshow:{}};
 
+let _tabbarHTML='';
 function render(){const y=window.scrollY;document.getElementById('app').innerHTML='<div class="page-content'+(ui.top?' enter':'')+'">'+({today:vToday,reading:vReading,writing:vWriting,wrong:vWrong,me:vMe})[tab]()+'</div>';
- document.getElementById('tabbar').innerHTML=TABS.map(([k,n,i])=>'<button data-tab="'+k+'" class="'+(tab===k?'on':'')+'"><span class="ic">'+i+'</span>'+n+'</button>').join('');
- window.scrollTo(0,ui.top?0:y);ui.top=false;if(ui.just){const j=ui.just;ui.just=null;const el=document.querySelector(j);if(el)el.classList.add('in')}}
+ const tb=TABS.map(([k,n,i])=>'<button data-tab="'+k+'" class="'+(tab===k?'on':'')+'"><span class="ic">'+i+'</span>'+n+'</button>').join('');
+ if(tb!==_tabbarHTML){document.getElementById('tabbar').innerHTML=tb;_tabbarHTML=tb}
+ if(ui.top||window.scrollY!==y)window.scrollTo(0,ui.top?0:y);ui.top=false;if(ui.just){const j=ui.just;ui.just=null;const el=document.querySelector(j);if(el)el.classList.add('in')}}
 function go(t,s){tab=t;if(s)sub[t]=s;ui.top=true;render()}
 
 /* ---------- 今日 ---------- */
