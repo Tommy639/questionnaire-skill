@@ -1,9 +1,9 @@
 ---
-name: questionnaire-studio
+name: questionnaire-skill
 description: 设计并生成移动端优先、可离线使用的单文件问卷/测评/诊断页，并把答案转成个性化结果页或学习计划。用于「做个问卷」「调查表」「测评」「诊断」「报名表」「反馈表」「问卷 + 结果」「学习计划问卷」等请求；当用户需要把一组问题变成能填写、能评分、能给出建议的网页时使用。
 ---
 
-# 问卷工坊（Questionnaire Studio）
+# 问卷 skill（Questionnaire Skill）
 
 > 一份好问卷，不是把问题堆在一起。它要让填写者愿意开始、知道还有多久、填得下去，并在最后拿到一个有用的结果。
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>问卷工坊 · Questionnaire Studio</title>
+<title>问卷 skill · Questionnaire Skill</title>
 <meta name="description" content="一个把问卷设计、单文件网页、评分和结果页做成完整工作流的 AI Agent skill。语文学习是仓库里的完整示例。">
 <style>
 :root{
@@ -260,17 +260,17 @@ button{font:inherit}
 <body>
 <div class="page">
   <header class="topbar">
-    <a class="brand" href="./" aria-label="问卷工坊首页">
+    <a class="brand" href="./" aria-label="问卷 skill首页">
       <span class="seal" aria-hidden="true">问</span>
       <span class="brand-text">
-        <b>问卷工坊</b>
-        <span>Questionnaire Studio</span>
+        <b>问卷 skill</b>
+        <span>Questionnaire Skill</span>
       </span>
     </a>
     <nav class="nav" aria-label="主导航">
       <a class="nav-hide" href="examples/yuwen-study/questionnaire.html">示例</a>
-      <a class="nav-skill" href="https://github.com/Tommy639/yuwen-study/blob/main/SKILL.md" target="_blank" rel="noopener">SKILL.md</a>
-      <a class="nav-hide" href="https://github.com/Tommy639/yuwen-study" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="nav-skill" href="https://github.com/Tommy639/questionnaire-skill/blob/main/SKILL.md" target="_blank" rel="noopener">SKILL.md</a>
+      <a class="nav-hide" href="https://github.com/Tommy639/questionnaire-skill" target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
   </header>
 
@@ -282,7 +282,7 @@ button{font:inherit}
         <p class="lede">从需求判断、题目设计、分支与校验，到评分、结果页和 28 天计划。单文件、手机优先、离线可用，双击就能填。</p>
         <div class="actions">
           <a class="btn btn-pri" href="examples/yuwen-study/questionnaire.html">在线试填语文诊断 <span aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" href="https://github.com/Tommy639/yuwen-study" target="_blank" rel="noopener">看 GitHub 仓库</a>
+          <a class="btn btn-ghost" href="https://github.com/Tommy639/questionnaire-skill" target="_blank" rel="noopener">看 GitHub 仓库</a>
         </div>
         <p class="hero-note">语文学习是仓库里的完整示例：8 问 → 诊断报告 → 28 天计划。</p>
       </div>
@@ -394,12 +394,12 @@ button{font:inherit}
         <p>也可以用你的 skills CLI 直接添加这个仓库。</p>
       </div>
       <pre class="code"><code><span class="c"># 1. 取仓库</span>
-git clone https://github.com/Tommy639/yuwen-study.git
+git clone https://github.com/Tommy639/questionnaire-skill.git
 
 <span class="c"># 2. 放进 skills</span>
-mkdir -p ~/.dsh/skills/questionnaire-studio
-cp yuwen-study/SKILL.md ~/.dsh/skills/questionnaire-studio/
-cp -r yuwen-study/references yuwen-study/assets ~/.dsh/skills/questionnaire-studio/</code></pre>
+mkdir -p ~/.dsh/skills/questionnaire-skill
+cp questionnaire-skill/SKILL.md ~/.dsh/skills/questionnaire-skill/
+cp -r questionnaire-skill/references questionnaire-skill/assets ~/.dsh/skills/questionnaire-skill/</code></pre>
     </section>
 
     <section class="section" aria-labelledby="inside-title">
@@ -431,7 +431,7 @@ cp -r yuwen-study/references yuwen-study/assets ~/.dsh/skills/questionnaire-stud
           <p><b>SKILL.md</b> 是唯一需要加载的主文件：交付类型、5 个需求问题、题目规则、评分、结果页、单文件实现、移动端基线和 QA。</p>
           <p><b>references/</b> 是深入细节：schema、设计 token、计划算法、检查清单。</p>
           <p><b>assets/</b> 是可复制的空白模板；<b>examples/</b> 是完整的语文样例，方便对照改题。</p>
-          <p><a href="https://github.com/Tommy639/yuwen-study" target="_blank" rel="noopener">在 GitHub 看完整文件 ↗</a></p>
+          <p><a href="https://github.com/Tommy639/questionnaire-skill" target="_blank" rel="noopener">在 GitHub 看完整文件 ↗</a></p>
         </div>
       </div>
     </section>
@@ -443,10 +443,10 @@ cp -r yuwen-study/references yuwen-study/assets ~/.dsh/skills/questionnaire-stud
   </main>
 
   <footer class="foot">
-    <span>问卷工坊 · Questionnaire Studio · MIT</span>
+    <span>问卷 skill · Questionnaire Skill · MIT</span>
     <div class="foot-links">
-      <a href="https://github.com/Tommy639/yuwen-study" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/Tommy639/yuwen-study/blob/main/SKILL.md" target="_blank" rel="noopener">SKILL.md</a>
+      <a href="https://github.com/Tommy639/questionnaire-skill" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Tommy639/questionnaire-skill/blob/main/SKILL.md" target="_blank" rel="noopener">SKILL.md</a>
       <a href="examples/yuwen-study/README.md">示例说明</a>
     </div>
   </footer>

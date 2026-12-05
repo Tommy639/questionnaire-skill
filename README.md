@@ -1,13 +1,13 @@
-# 问卷工坊 · Questionnaire Studio
+# 问卷 skill · Questionnaire Skill
 
 > **主文件：[`SKILL.md`](SKILL.md)**。这是一个给 AI Agent 用的 questionnaire skill：把「问卷设计 → 单文件网页 → 评分 → 结果页」做成一条可复用的工作流。语文学习是仓库里的完整示例。
 
 <p align="center">
-  <a href="https://tommy639.github.io/yuwen-study/examples/yuwen-study/questionnaire.html"><b>▶ 在线填写语文诊断问卷</b></a>
+  <a href="https://tommy639.github.io/questionnaire-skill/examples/yuwen-study/questionnaire.html"><b>▶ 在线填写语文诊断问卷</b></a>
   &nbsp;·&nbsp;
-  <a href="https://tommy639.github.io/yuwen-study/examples/yuwen-study/plan.html">查看 28 天提分计划</a>
+  <a href="https://tommy639.github.io/questionnaire-skill/examples/yuwen-study/plan.html">查看 28 天提分计划</a>
   &nbsp;·&nbsp;
-  <a href="https://tommy639.github.io/yuwen-study/">打开 skill 首页</a>
+  <a href="https://tommy639.github.io/questionnaire-skill/">打开 skill 首页</a>
 </p>
 
 <p align="center">
@@ -46,10 +46,10 @@
 这个仓库的主文件是根目录的 `SKILL.md`。把 skill 文件放进你的 skills 目录即可：
 
 ~~~bash
-git clone https://github.com/Tommy639/yuwen-study.git
-mkdir -p ~/.dsh/skills/questionnaire-studio
-cp yuwen-study/SKILL.md ~/.dsh/skills/questionnaire-studio/
-cp -r yuwen-study/references yuwen-study/assets ~/.dsh/skills/questionnaire-studio/
+git clone https://github.com/Tommy639/questionnaire-skill.git
+mkdir -p ~/.dsh/skills/questionnaire-skill
+cp questionnaire-skill/SKILL.md ~/.dsh/skills/questionnaire-skill/
+cp -r questionnaire-skill/references questionnaire-skill/assets ~/.dsh/skills/questionnaire-skill/
 ~~~
 
 如果你的 skills CLI 支持从仓库安装，也可以直接添加这个仓库；不支持时用上面的手动复制，效果一样。
