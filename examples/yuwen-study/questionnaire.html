@@ -1,0 +1,1279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F6F7F9">
+<title>语文学习诊断 · 8 问生成 28 天计划</title>
+<style>
+/* 语文学习诊断 · 问卷工坊示例
+   视觉：浅灰纸底 + 批改红 + 衬线标题；单文件、离线可用 */
+:root{
+  --bg:#F6F7F9;--card:#FFF;--ink:#1B2230;--muted:#5F6672;--line:#E1E4E9;
+  --accent:#C23B3B;--accent-soft:#FAEAEA;--ok:#2F7A5A;--ok-soft:#E4F1EA;
+  --gold:#8A6420;--gold-soft:#F6EEDC;--radius:10px;
+  --font-sans:'Noto Sans SC','PingFang SC',system-ui,'Microsoft YaHei',sans-serif;
+  --font-serif:'Noto Serif SC','Songti SC','STSong',Georgia,serif;
+  --font-en:Georgia,'Iowan Old Style','Times New Roman',serif;
+  --shadow:0 4px 14px rgba(27,34,48,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-font-smoothing:antialiased;background:var(--bg);scroll-behavior:smooth}
+body{margin:0;background:none;color:var(--ink);font:1rem/1.7 var(--font-sans);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(280px 240px at 6% 0%,rgba(194,59,59,.10),transparent 70%),
+    radial-gradient(300px 280px at 100% 18%,rgba(47,95,158,.07),transparent 70%),
+    linear-gradient(rgba(27,34,48,.022) 1px,transparent 1px) 0 0/100% 30px,
+    var(--bg);
+}
+button,input,select,textarea{font-family:inherit}
+button{color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chrome{position:sticky;top:0;z-index:30;max-width:560px;margin:0 auto;background:rgba(246,247,249,.94);border-bottom:1px solid rgba(27,34,48,.06)}
+@supports((-webkit-backdrop-filter:blur(10px)) or (backdrop-filter:blur(10px))){
+  .chrome{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 9px}
+.brand{min-width:0}
+.brand-kicker{display:block;font-size:.62rem;line-height:1.5;letter-spacing:.13em;color:var(--accent);font-weight:700}
+.brand b{display:block;font-family:var(--font-serif);font-size:1.02rem;line-height:1.35;letter-spacing:.01em}
+.top-right{display:flex;align-items:center;gap:7px;flex:none}
+.count{font-family:var(--font-en);font-size:.76rem;color:var(--muted);white-space:nowrap;letter-spacing:.03em}
+.icon-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.66);color:var(--muted);font-size:1.05rem;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn[hidden]{display:none}
+.progress-wrap{padding:0 16px 9px}
+.progress{height:3px;background:rgba(27,34,48,.08);border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .28s ease}
+main{max-width:560px;margin:0 auto;padding:20px 16px 26px}
+.screen{animation:rise .24s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes stampIn{from{opacity:0;transform:rotate(-8deg) scale(1.25)}to{opacity:.9;transform:rotate(-8deg) scale(1)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 16px;border-radius:9px;border:1px solid transparent;font-size:.92rem;font-weight:700;line-height:1.4;cursor:pointer;text-decoration:none;transition:transform .14s ease,background-color .18s,border-color .18s,box-shadow .18s;-webkit-user-select:none;user-select:none}
+.btn:active{transform:scale(.975)}
+.btn.pri{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0)),var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(194,59,59,.22),inset 0 1px 0 rgba(255,255,255,.28)}
+.btn.ghost{background:rgba(255,255,255,.62);border-color:var(--line);color:var(--ink)}
+.btn.soft{background:var(--accent-soft);border-color:rgba(194,59,59,.18);color:var(--accent)}
+.btn.text{min-height:36px;padding:6px 8px;background:none;border-color:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.btn.sm{min-height:38px;padding:7px 12px;font-size:.82rem}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.block{width:100%}
+.intro{padding-top:3px}
+.intro-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.kicker{font-size:.66rem;letter-spacing:.16em;color:var(--accent);font-weight:700;line-height:1.6}
+.stamp{position:relative;flex:none;width:68px;height:68px;border:2px solid var(--accent);border-radius:50%;display:grid;place-items:center;color:var(--accent);font-family:var(--font-serif);font-weight:700;font-size:1.02rem;letter-spacing:.08em;opacity:.86;transform:rotate(-8deg);animation:stampIn .5s .15s ease-out both}
+.stamp:before{content:"";position:absolute;inset:5px;border:1px dashed var(--accent);border-radius:50%;opacity:.5}
+.intro h1{font-family:var(--font-serif);font-size:2rem;line-height:1.38;letter-spacing:-.01em;margin:17px 0 10px}
+.intro h1 em{font-style:normal;color:var(--accent);position:relative;z-index:0}
+.intro h1 em:after{content:"";position:absolute;left:-1px;right:-1px;bottom:3px;height:7px;background:var(--accent-soft);z-index:-1;border-radius:2px}
+.lede{font-size:.94rem;color:var(--muted);line-height:1.85;margin:0;max-width:31em}
+.meta-chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}
+.meta-chip{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 9px;background:rgba(255,255,255,.58);white-space:nowrap}
+.meta-chip b{font-family:var(--font-en);font-size:.78rem;color:var(--ink);font-weight:700}
+.cta-row{display:flex;flex-direction:column;gap:8px;margin:16px 0 0}
+.intro-note{font-size:.72rem;color:var(--muted);line-height:1.65;text-align:center;margin:10px 0 0}
+.preview-card{margin-top:22px;background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.8);border-radius:var(--radius);box-shadow:var(--shadow);padding:15px 15px 14px;position:relative;overflow:hidden}
+.preview-card:after{content:"28";position:absolute;right:8px;top:-14px;font-family:var(--font-en);font-size:5rem;line-height:1;color:var(--accent);opacity:.05;pointer-events:none}
+.preview-kicker{font-size:.64rem;letter-spacing:.14em;color:var(--muted);font-weight:700}
+.preview-title{font-family:var(--font-serif);font-size:1.02rem;font-weight:700;margin:2px 0 10px}
+.preview-list{display:grid;gap:8px}
+.preview-item{display:flex;align-items:flex-start;gap:9px;font-size:.82rem;line-height:1.6}
+.preview-num{width:21px;height:21px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-family:var(--font-en);font-size:.68rem;font-weight:700;display:grid;place-items:center;flex:none;margin-top:1px}
+.handnote{font-family:var(--font-serif);font-size:.8rem;color:var(--accent);transform:rotate(-1.5deg);margin:11px 0 0 2px;opacity:.9}
+.q-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:1px 0 0}
+.q-section{font-size:.66rem;letter-spacing:.14em;color:var(--accent);font-weight:700}
+.q-index{font-family:var(--font-en);font-size:.76rem;color:var(--muted);letter-spacing:.04em;white-space:nowrap}
+.q-title{font-family:var(--font-serif);font-size:1.6rem;line-height:1.46;letter-spacing:-.01em;margin:13px 0 6px;outline:none}
+.q-help{font-size:.83rem;color:var(--muted);line-height:1.72;margin:0 0 16px}
+.options{display:grid;gap:8px}
+.option{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:12px 11px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.72);cursor:pointer;min-height:56px;transition:transform .14s ease,background-color .18s,border-color .18s,box-shadow .18s}
+.option:hover{border-color:rgba(194,59,59,.32)}
+.option:active{transform:scale(.986)}
+.option.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.option .letter{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-family:var(--font-en);font-size:.76rem;color:var(--muted);flex:none;margin-top:1px;transition:background-color .18s,color .18s,border-color .18s}
+.option.sel .letter{background:var(--accent);border-color:var(--accent);color:#fff}
+.option.multi .letter{border-radius:7px}
+.option .body{flex:1;min-width:0}
+.option .body b{display:block;font-size:.94rem;line-height:1.5;font-weight:700}
+.option .body small{display:block;font-size:.74rem;color:var(--muted);line-height:1.55;margin-top:1px}
+.option .mark{width:20px;height:20px;flex:none;display:grid;place-items:center;color:transparent;font-size:.82rem;margin-top:3px}
+.option.sel .mark{color:var(--accent)}
+.multi-count{font-size:.72rem;color:var(--muted);text-align:right;margin:8px 1px 0}
+.multi-count b{color:var(--accent);font-family:var(--font-en);font-size:.8rem}
+.q-error{display:none;margin:10px 0 0;color:var(--accent);font-size:.8rem;line-height:1.6;background:var(--accent-soft);border-radius:7px;padding:7px 10px}
+.q-error.show{display:block;animation:shake .25s ease}
+.q-actions{position:sticky;bottom:0;display:flex;gap:8px;padding:12px 0 calc(10px + env(safe-area-inset-bottom));margin-top:16px;background:linear-gradient(180deg,rgba(246,247,249,0),rgba(246,247,249,.96) 30%)}
+.q-actions .btn{flex:1}
+.q-actions .btn.pri{flex:1.45}
+.q-save{text-align:center;font-size:.68rem;color:var(--muted);margin:2px 0 0}
+.option-text{margin-top:2px}
+.option-text textarea{width:100%;min-height:88px;resize:vertical;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.72);padding:10px 11px;font-size:16px;line-height:1.7;color:var(--ink);outline:none}
+.option-text textarea:focus{border-color:var(--accent)}
+.option-text .hint{font-size:.7rem;color:var(--muted);text-align:right;margin-top:4px}
+.report{padding-top:2px}
+.report-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.report-kicker{font-size:.64rem;letter-spacing:.15em;color:var(--accent);font-weight:700;line-height:1.6}
+.report-id{font-family:var(--font-en);font-size:.72rem;color:var(--muted);letter-spacing:.05em;margin-top:1px}
+.report-date{font-size:.7rem;color:var(--muted);white-space:nowrap;margin-top:2px}
+.report-stamp{position:relative;flex:none;width:58px;height:58px;border:1.5px solid var(--accent);border-radius:50%;display:grid;place-items:center;color:var(--accent);font-family:var(--font-serif);font-size:.86rem;font-weight:700;letter-spacing:.06em;transform:rotate(7deg);opacity:.82}
+.report-stamp:before{content:"";position:absolute;inset:4px;border:1px dashed var(--accent);border-radius:50%;opacity:.45}
+.report h1{font-family:var(--font-serif);font-size:1.85rem;line-height:1.42;letter-spacing:-.01em;margin:15px 0 8px}
+.report h1 em{font-style:normal;color:var(--accent)}
+.report-summary{font-size:.9rem;color:var(--muted);line-height:1.85;margin:0 0 13px}
+.report-path{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:.7rem;color:var(--muted);line-height:1.6;margin:0 0 11px}
+.report-path b{color:var(--ink);font-weight:600}
+.report-path .arrow{color:var(--accent);font-family:var(--font-en)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:13px 0 2px}
+.metric{background:rgba(255,255,255,.68);border:1px solid var(--line);border-radius:9px;padding:10px 8px;min-width:0}
+.metric b{display:block;font-family:var(--font-en);font-size:1.12rem;line-height:1.3;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metric span{display:block;font-size:.66rem;color:var(--muted);line-height:1.45;margin-top:2px}
+.section-title{display:flex;align-items:center;gap:8px;font-family:var(--font-serif);font-size:1.08rem;font-weight:700;margin:22px 0 8px}
+.section-title:before{content:"";width:3px;height:15px;border-radius:2px;background:var(--accent);flex:none}
+.focus-card{background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:10px;padding:13px 13px 12px;margin-bottom:8px;box-shadow:0 2px 8px rgba(27,34,48,.035)}
+.focus-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.focus-rank{font-family:var(--font-en);font-size:.68rem;color:var(--accent);letter-spacing:.1em}
+.focus-name{font-family:var(--font-serif);font-size:1.08rem;font-weight:700;line-height:1.4;margin:1px 0 0}
+.focus-tag{flex:none;font-size:.64rem;line-height:1.7;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.focus-why{font-size:.79rem;color:var(--muted);line-height:1.7;margin:6px 0 7px}
+.focus-actions{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.focus-actions li{position:relative;padding-left:14px;font-size:.8rem;line-height:1.65}
+.focus-actions li:before{content:"→";position:absolute;left:0;top:0;color:var(--accent)}
+.timeline{margin:3px 0 0 7px;border-left:1px solid var(--line);padding:0}
+.tl-item{position:relative;padding:0 0 14px 17px}
+.tl-item:before{content:"";position:absolute;left:-4px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--card);border:2px solid var(--accent)}
+.tl-item:last-child{padding-bottom:2px}
+.tl-week{font-family:var(--font-en);font-size:.66rem;color:var(--accent);letter-spacing:.08em}
+.tl-title{font-size:.86rem;font-weight:700;line-height:1.5;margin:1px 0 1px}
+.tl-detail{font-size:.77rem;color:var(--muted);line-height:1.65}
+.todo-list{display:grid;gap:6px}
+.todo{display:flex;align-items:flex-start;gap:9px;background:rgba(255,255,255,.62);border:1px solid var(--line);border-radius:9px;padding:10px 10px;cursor:pointer;transition:background-color .18s,border-color .18s}
+.todo:hover{border-color:rgba(194,59,59,.24)}
+.todo input{width:17px;height:17px;accent-color:var(--accent);margin:2px 0 0;flex:none}
+.todo span{font-size:.8rem;line-height:1.6}
+.todo small{display:block;color:var(--muted);font-size:.68rem;line-height:1.5;margin-top:1px}
+.todo.done{background:rgba(228,241,234,.5);border-color:rgba(47,122,90,.2)}
+.todo.done span{text-decoration:line-through;color:var(--muted)}
+.report-note{font-size:.7rem;color:var(--muted);line-height:1.7;border-top:1px solid var(--line);margin-top:15px;padding-top:9px}
+.report-actions{display:grid;gap:8px;margin:15px 0 4px}
+.report-footer{text-align:center;font-size:.66rem;color:var(--muted);line-height:1.7;margin:11px 0 0}
+.site-foot{max-width:560px;margin:0 auto;padding:0 16px calc(18px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.66rem;color:var(--muted)}
+.site-foot button{border:0;background:none;color:var(--muted);font-size:.66rem;text-decoration:underline;text-underline-offset:2px;padding:6px 0;cursor:pointer}
+.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px;background:rgba(27,34,48,.38)}
+.modal[hidden]{display:none}
+.modal-box{width:100%;max-width:350px;background:var(--card);border-radius:12px;padding:18px 17px 15px;box-shadow:0 20px 50px rgba(27,34,48,.24);animation:rise .2s ease-out both}
+.modal-box h2{font-family:var(--font-serif);font-size:1.1rem;line-height:1.5;margin:0 0 6px}
+.modal-box p{font-size:.81rem;color:var(--muted);line-height:1.75;margin:0 0 14px}
+.modal-actions{display:flex;gap:8px}
+.modal-actions .btn{flex:1}
+.modal-actions .btn[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:26px;z-index:70;transform:translate(-50%,10px);background:var(--ink);color:#fff;font-size:.8rem;line-height:1.5;padding:8px 14px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:86vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:380px){
+  main{padding-left:12px;padding-right:12px}
+  .topbar{padding-left:13px;padding-right:13px}
+  .intro h1{font-size:1.76rem}
+  .q-title{font-size:1.44rem}
+  .report h1{font-size:1.66rem}
+  .stamp{width:60px;height:60px;font-size:.92rem}
+  .report-stamp{width:52px;height:52px;font-size:.76rem}
+  .metric b{font-size:1rem}
+  .option{padding:11px 10px}
+  .option .body b{font-size:.9rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+@media print{
+  body{background:#fff}
+  body::before,.chrome,.site-foot,.q-actions,.modal,.toast,.no-print{display:none!important}
+  main{max-width:none;padding:0}
+  .screen{animation:none}
+  .report{max-width:720px;margin:0 auto}
+  .focus-card,.metric,.todo{box-shadow:none;break-inside:avoid}
+  .section-title{break-after:avoid}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="chrome">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-kicker">语文提分 · 诊断</span>
+      <b>学习诊断</b>
+    </div>
+    <div class="top-right">
+      <span class="count" id="count">8 问</span>
+      <button class="icon-btn" id="restartTop" type="button" aria-label="重新开始" title="重新开始" hidden>↺</button>
+    </div>
+  </header>
+  <div class="progress-wrap"><div class="progress"><i id="progressBar"></i></div></div>
+</div>
+<main id="app"></main>
+<div class="site-foot">
+  <span>答案只保存在本机 · 不上传</span>
+  <button type="button" id="privacyBtn">隐私说明</button>
+</div>
+<div class="modal" id="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle"></h2>
+    <p id="modalText"></p>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modalCancel" type="button">取消</button>
+      <button class="btn pri" id="modalConfirm" type="button">确定</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* ---------- 题库 ---------- */
+var STORAGE_KEY = 'yuwen-diagnosis:v1';
+var QUESTIONS = [
+  {
+    id: 'grade', section: '基本情况', type: 'single',
+    title: '你现在读几年级？',
+    help: '不同年级的复习重点不一样，结果会按你的阶段调整。',
+    options: [
+      { value: 'g7', label: '初一', desc: '打基础、养习惯' },
+      { value: 'g8', label: '初二', desc: '补方法、防分化' },
+      { value: 'g9', label: '初三', desc: '按中考题型提分' },
+      { value: 'other', label: '其他', desc: '或已经毕业 / 复读' }
+    ]
+  },
+  {
+    id: 'score', section: '基本情况', type: 'single',
+    title: '最近一次语文考试，你在哪个区间？',
+    help: '按 120 分满分算；150 分制选最接近的相对区间。不确定就选最后一项。',
+    options: [
+      { value: 'a', label: '100 分以上', desc: '基础较稳，想冲高分' },
+      { value: 'b', label: '90–99 分', desc: '中上，想稳过 100' },
+      { value: 'c', label: '80–89 分', desc: '中等，模块有短板' },
+      { value: 'd', label: '70–79 分', desc: '基础和方法都要补' },
+      { value: 'e', label: '70 分以下', desc: '先从必得分抓起' },
+      { value: 'unknown', label: '不清楚 / 不方便说', desc: '按你的感觉选' }
+    ]
+  },
+  {
+    id: 'goal', section: '学习目标', type: 'single',
+    title: '这次最想先达到哪个目标？',
+    help: '选一个最想先看到的改变，不要选「最理想」的那个。',
+    options: [
+      { value: 'stable', label: '先稳住 90 分', desc: '把该拿的分拿住' },
+      { value: 'top100', label: '冲过 100 分', desc: '补上最拖后腿的模块' },
+      { value: 'top110', label: '冲 110 分', desc: '阅读和作文要拔高' },
+      { value: 'basic', label: '先补基础，不设分数', desc: '字词、默写、文言先过关' },
+      { value: 'writing', label: '主要想提作文', desc: '立意、结构、素材' }
+    ]
+  },
+  {
+    id: 'time', section: '学习目标', type: 'single',
+    title: '每天能留给语文多少时间？',
+    help: '按普通上学日算，不按周末。选能长期做到的那个。',
+    options: [
+      { value: '15', label: '15 分钟', desc: '轻量，但每天不断' },
+      { value: '30', label: '30 分钟', desc: '一个重点 + 一个小练习' },
+      { value: '45', label: '45 分钟', desc: '新学、专项都能排下' },
+      { value: '60', label: '60 分钟以上', desc: '可以加一次限时训练' }
+    ]
+  },
+  {
+    id: 'modules', section: '当前学情', type: 'multi', max: 2,
+    title: '最想先补的是哪一块？',
+    help: '最多选 2 项。选你最想先看到变化的那块，不用选「应该补」的。',
+    options: [
+      { value: 'basic', label: '基础积累', desc: '字音字形、默写、病句' },
+      { value: 'classic', label: '古诗文', desc: '实词、翻译、鉴赏' },
+      { value: 'reading', label: '现代文阅读', desc: '概括、作用、赏析' },
+      { value: 'writing', label: '作文', desc: '立意、结构、语言' },
+      { value: 'unsure', label: '说不清，先诊断', desc: '让后面的题帮你判断' }
+    ]
+  },
+  {
+    id: 'focusGuess', section: '当前学情', type: 'single', showIf: { id: 'modules', includes: 'unsure' },
+    title: '只能先抓一块，你选哪个？',
+    help: '不用确定，选一个最像的。结果会以这块作为起点。',
+    options: [
+      { value: 'basic', label: '基础积累', desc: '字词、默写、病句' },
+      { value: 'classic', label: '古诗文', desc: '实词、翻译、鉴赏' },
+      { value: 'reading', label: '现代文阅读', desc: '概括、作用、赏析' },
+      { value: 'writing', label: '作文', desc: '立意、结构、语言' }
+    ]
+  },
+  {
+    id: 'loss', section: '当前学情', type: 'multi', max: 3,
+    title: '最近一次考试，最常丢分的是？',
+    help: '最多选 3 项。按最近一次考试的真实丢分选，不按「感觉」。',
+    options: [
+      { value: 'basics', label: '字音字形 / 默写', desc: '选择、填空、默写' },
+      { value: 'classical', label: '文言实词 / 翻译', desc: '课内外文言文' },
+      { value: 'summary', label: '概括 / 作用题', desc: '写了但没答到点上' },
+      { value: 'appreciation', label: '赏析 / 品味语言', desc: '手法、情感、表达效果' },
+      { value: 'writing_idea', label: '作文立意 / 结构', desc: '不知道写什么、怎么排' },
+      { value: 'writing_language', label: '作文素材 / 语言', desc: '写得干、例子少' },
+      { value: 'loss_unsure', label: '说不清', desc: '没有仔细分析过失分' }
+    ]
+  },
+  {
+    id: 'habits', section: '学习习惯', type: 'multi', max: 3,
+    title: '目前的学习习惯，哪些符合你？',
+    help: '最多选 3 项。只选真实在做的，不选想做的。',
+    options: [
+      { value: 'wrongbook', label: '有错题本，会回看', desc: '不是只抄题' },
+      { value: 'weekly-writing', label: '每周至少写 1 篇 / 段', desc: '作文或随笔都算' },
+      { value: 'recite', label: '每天朗读或背诵', desc: '古诗文、课文都算' },
+      { value: 'summarize', label: '做完题会总结错因', desc: '至少写一句话' },
+      { value: 'school-only', label: '基本只跟学校作业', desc: '没有额外的自己的安排' },
+      { value: 'habits-none', label: '以上都不太符合', desc: '现在开始也不算晚' }
+    ]
+  },
+  {
+    id: 'rhythm', section: '学习习惯', type: 'single',
+    title: '你更喜欢哪种节奏？',
+    help: '选你能坚持的那个，不是最理想的那个。',
+    options: [
+      { value: 'daily', label: '每天固定 20–30 分钟', desc: '节奏稳，最不容易断' },
+      { value: 'weekend', label: '平日轻、周末集中', desc: '适合作业多的初三' },
+      { value: 'everyOther', label: '隔天 40 分钟', desc: '一次做深一点' },
+      { value: 'flexible', label: '跟着学校安排走', desc: '只保底，不设固定时段' }
+    ]
+  }
+];
+
+var MODULES = {
+  basic: {
+    name: '基础积累',
+    short: '基础',
+    tagline: '先拿稳必得分',
+    firstAction: '挑 5 个最常错的字词，各写 3 遍，明早默写。',
+    actions: [
+      '每天 10 分钟：5 个易错字 + 1 句默写，错一记三。',
+      '周日把本周错字集中听写一遍，仍错的单独标红。'
+    ]
+  },
+  classic: {
+    name: '古诗文',
+    short: '古诗文',
+    tagline: '把翻译和鉴赏变成固定动作',
+    firstAction: '选 1 首课内古诗，按「意象 → 情感 → 手法」各写一句。',
+    actions: [
+      '每天 1 篇课内文言或 1 首古诗：圈 3 个实词，口头翻译 1 句。',
+      '周五把 5 个常见虚词各造 1 句，放回原文读一遍。'
+    ]
+  },
+  reading: {
+    name: '现代文阅读',
+    short: '阅读',
+    tagline: '先练审题，再练表达',
+    firstAction: '选 1 篇现代文，只做概括题，用 3 句话写清人物 / 事件 / 结果。',
+    actions: [
+      '隔天 1 篇现代文，只练一个题型：先写自己的答案，再对照参考答案。',
+      '把参考答案拆成「手法 + 内容 + 情感」三行，缺哪行补哪行。'
+    ]
+  },
+  writing: {
+    name: '作文',
+    short: '作文',
+    tagline: '用素材和结构换分数',
+    firstAction: '建 1 张素材卡：事件 + 一个细节 + 能用在什么主题。',
+    actions: [
+      '本周攒 3 张素材卡：事件、一个细节、能用在什么主题。',
+      '周末写 1 个 200 字片段，只练开头和结尾，不要求整篇。'
+    ]
+  }
+};
+
+var TIME = {
+  '15': { label: '15 分钟', min: 15 },
+  '30': { label: '30 分钟', min: 30 },
+  '45': { label: '45 分钟', min: 45 },
+  '60': { label: '60 分钟', min: 60 }
+};
+
+var RHYTHM = {
+  daily: { label: '每天固定', text: '每天固定一个时段，周日复盘' },
+  weekend: { label: '平日轻 + 周末集中', text: '平日轻、周末集中，周日复盘' },
+  everyOther: { label: '隔天一次', text: '隔天一次，复习日不省' },
+  flexible: { label: '跟学校节奏', text: '跟着学校节奏，每天保底' }
+};
+
+var SCORE_LABELS = {
+  a: '100 分以上', b: '90–99 分', c: '80–89 分',
+  d: '70–79 分', e: '70 分以下', unknown: '还不确定'
+};
+
+var GOAL_LABELS = {
+  stable: '先稳住 90 分', top100: '冲过 100 分', top110: '冲 110 分',
+  basic: '先补基础', writing: '主要提作文'
+};
+/* ---------- 基础工具 ---------- */
+function esc(value) {
+  return String(value === undefined || value === null ? '' : value).replace(/[&<>"']/g, function (ch) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+  });
+}
+
+function pad2(n) {
+  return n < 10 ? '0' + n : String(n);
+}
+
+function formatDate(date) {
+  try {
+    return date.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' });
+  } catch (error) {
+    return date.getFullYear() + '/' + pad2(date.getMonth() + 1) + '/' + pad2(date.getDate());
+  }
+}
+
+function hasValue(value) {
+  if (Array.isArray(value)) return value.length > 0;
+  return value !== undefined && value !== null && value !== '';
+}
+
+function hasAnswer(question) {
+  return hasValue(state.answers[question.id]);
+}
+
+function visibleQuestions() {
+  return QUESTIONS.filter(function (q) {
+    if (!q.showIf) return true;
+    var value = state.answers[q.showIf.id];
+    if (q.showIf.equals !== undefined) return value === q.showIf.equals;
+    if (q.showIf.includes !== undefined) return Array.isArray(value) && value.indexOf(q.showIf.includes) >= 0;
+    return true;
+  });
+}
+
+function sanitizeAnswers() {
+  var source = state.answers;
+  if (!source || typeof source !== 'object' || Array.isArray(source)) source = {};
+  var clean = {};
+  QUESTIONS.forEach(function (q) {
+    var value = source[q.id];
+    if (q.type === 'multi') {
+      if (Array.isArray(value)) {
+        var allowed = q.options.map(function (option) { return option.value; });
+        var kept = value.filter(function (item) {
+          return typeof item === 'string' && allowed.indexOf(item) >= 0;
+        });
+        if (kept.length) clean[q.id] = kept;
+      }
+    } else if (q.type === 'single') {
+      if (typeof value === 'string' && q.options.some(function (option) { return option.value === value; })) {
+        clean[q.id] = value;
+      }
+    } else if (q.type === 'text') {
+      if (typeof value === 'string' && value.trim()) clean[q.id] = value.slice(0, 500);
+    }
+  });
+  state.answers = clean;
+  if (!(Array.isArray(state.answers.modules) && state.answers.modules.indexOf('unsure') >= 0)) {
+    delete state.answers.focusGuess;
+  }
+}
+
+function answerKey(answers) {
+  return Object.keys(answers).sort().map(function (key) {
+    var value = answers[key];
+    if (Array.isArray(value)) value = value.slice().sort();
+    return key + '=' + (Array.isArray(value) ? value.join(',') : value);
+  }).join('|');
+}
+
+function reportId(answers) {
+  var text = answerKey(answers);
+  var hash = 2166136261;
+  for (var i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return 'YW-' + (hash >>> 0).toString(36).toUpperCase().slice(0, 4);
+}
+
+/* ---------- 评分 ---------- */
+function scoreAnswers(answers) {
+  var scores = { basic: 10, classic: 7, reading: 9, writing: 8 };
+  var modules = answers.modules || [];
+  var moduleWeight = { basic: 34, classic: 32, reading: 34, writing: 32 };
+  modules.forEach(function (key) {
+    if (scores[key] !== undefined) scores[key] += moduleWeight[key];
+  });
+  if (answers.focusGuess && scores[answers.focusGuess] !== undefined) scores[answers.focusGuess] += 28;
+
+  if (answers.goal === 'stable') { scores.basic += 8; scores.reading += 6; }
+  if (answers.goal === 'top100') { scores.basic += 6; scores.reading += 10; scores.writing += 8; }
+  if (answers.goal === 'top110') { scores.reading += 14; scores.writing += 14; }
+  if (answers.goal === 'basic') { scores.basic += 22; }
+  if (answers.goal === 'writing') { scores.writing += 22; }
+
+  if (answers.score === 'a') { scores.reading += 6; scores.writing += 10; }
+  if (answers.score === 'b') { scores.reading += 6; scores.writing += 6; }
+  if (answers.score === 'c') { scores.basic += 6; scores.reading += 4; }
+  if (answers.score === 'd') { scores.basic += 12; scores.classic += 6; }
+  if (answers.score === 'e') { scores.basic += 18; scores.classic += 8; }
+
+  (answers.loss || []).forEach(function (key) {
+    if (key === 'basics') scores.basic += 20;
+    if (key === 'classical') scores.classic += 20;
+    if (key === 'summary') scores.reading += 16;
+    if (key === 'appreciation') scores.reading += 14;
+    if (key === 'writing_idea') scores.writing += 20;
+    if (key === 'writing_language') scores.writing += 14;
+  });
+
+  var habits = answers.habits || [];
+  if (habits.indexOf('school-only') >= 0) scores.basic += 6;
+  if (habits.indexOf('recite') < 0) scores.classic += 5;
+  if (habits.indexOf('summarize') < 0) scores.reading += 5;
+  if (habits.indexOf('weekly-writing') < 0) scores.writing += 5;
+  return scores;
+}
+
+function whyFor(key, answers) {
+  var reasons = [];
+  var modules = answers.modules || [];
+  var loss = answers.loss || [];
+  var habits = answers.habits || [];
+
+  if (modules.indexOf(key) >= 0) reasons.push('你把它列进了最想先补的两块。');
+  if (answers.focusGuess === key) reasons.push('你说不清先补哪块，但直觉选了它。');
+  if (key === 'basic' && answers.goal === 'basic') reasons.push('你这次的目标是先补基础。');
+  if (key === 'writing' && answers.goal === 'writing') reasons.push('你这次主要想提作文。');
+  if (key === 'basic' && (answers.score === 'd' || answers.score === 'e')) reasons.push('当前分数段，必得分还有漏洞。');
+  if ((key === 'reading' || key === 'writing') && (answers.score === 'a' || answers.score === 'b')) {
+    reasons.push('基础较稳，下一步是阅读 / 作文的上限。');
+  }
+  if ((key === 'reading' || key === 'writing') && (answers.goal === 'top100' || answers.goal === 'top110')) {
+    reasons.push('你的目标要求这一块再上一个台阶。');
+  }
+  if (key === 'basic' && loss.indexOf('basics') >= 0) reasons.push('字音字形 / 默写是最近的失分点。');
+  if (key === 'classic' && loss.indexOf('classical') >= 0) reasons.push('文言实词 / 翻译经常丢分。');
+  if (key === 'reading' && loss.indexOf('summary') >= 0) reasons.push('概括 / 作用题不稳定。');
+  if (key === 'reading' && loss.indexOf('appreciation') >= 0) reasons.push('赏析 / 品味语言拿不到满分。');
+  if (key === 'writing' && loss.indexOf('writing_idea') >= 0) reasons.push('作文立意 / 结构是主要短板。');
+  if (key === 'writing' && loss.indexOf('writing_language') >= 0) reasons.push('作文素材 / 语言还需要积累。');
+  if (key === 'basic' && habits.indexOf('school-only') >= 0) reasons.push('目前基本只跟学校作业，缺少自己的错题回看。');
+  if (key === 'classic' && habits.indexOf('recite') < 0) reasons.push('每天朗读 / 背诵还没有固定下来。');
+  if (key === 'reading' && habits.indexOf('summarize') < 0) reasons.push('做完题较少总结错因。');
+  if (key === 'writing' && habits.indexOf('weekly-writing') < 0) reasons.push('还没有每周动笔的习惯。');
+
+  if (!reasons.length) reasons.push('它是你当前最值得先投入的模块之一。');
+  return reasons.slice(0, 2).join('');
+}
+
+function scheduleLine(answers, daily) {
+  var m = daily.min;
+  if (answers.rhythm === 'weekend') {
+    return '平日 ' + Math.max(10, Math.round(m * 0.6)) + ' 分钟，周六集中 ' + Math.round(m * 1.4) + ' 分钟，周日复盘。';
+  }
+  if (answers.rhythm === 'everyOther') {
+    return '隔天一次，单次 ' + Math.max(20, m) + ' 分钟；不练的那天只做 5 分钟回看。';
+  }
+  if (answers.rhythm === 'flexible') {
+    return '每天至少 15 分钟保底，忙时只做必得分。';
+  }
+  return '每天固定 ' + daily.label + '，周日复盘。';
+}
+
+function buildTimeline(answers, focus, daily) {
+  var m = daily.min;
+  var f1 = focus[0].name;
+  var f2 = focus[1].name;
+  var m1 = Math.max(10, Math.round(m * 0.5));
+  var m2 = Math.max(5, m - m1);
+  var output = (focus.some(function (item) { return item.key === 'writing'; }) || answers.goal === 'writing')
+    ? '作文'
+    : (focus.some(function (item) { return item.key === 'reading'; }) ? '现代文阅读' : '古诗文');
+  var timed = Math.max(20, Math.round(m * 1.3 / 5) * 5);
+  var rhythmLabel = (RHYTHM[answers.rhythm] || RHYTHM.daily).label;
+  return [
+    {
+      week: '第 1 周',
+      title: '补漏 + 建节奏',
+      detail: '按「' + rhythmLabel + '」的节奏先跑一周：' + m1 + ' 分钟给「' + f1 + '」，' + m2 + ' 分钟处理学校作业里的同类题。周日只复盘，不刷新题。'
+    },
+    {
+      week: '第 2 周',
+      title: '专项 + 方法',
+      detail: '把「' + f2 + '」加进来：隔天 1 次 20 分钟专项，每次只练一个题型；做完用 3 行写错因。'
+    },
+    {
+      week: '第 3 周',
+      title: '输出 + 限时',
+      detail: '周末做 1 次' + output + '限时训练（' + timed + ' 分钟），平日回炉错题；开始统计「重复错」的题型。'
+    },
+    {
+      week: '第 4 周',
+      title: '套卷 + 回炉',
+      detail: '做 1 套完整卷或 1 次完整作文；只统计「必得分」和「重复错」两类，不再开新坑。'
+    }
+  ];
+}
+
+function buildActions(answers, focus) {
+  var habits = answers.habits || [];
+  var list = [
+    { text: '今晚用 10 分钟，把最近一次考试的错题按「基础 / 阅读 / 作文」分三堆。', minutes: 10 },
+    { text: MODULES[focus[0].key].firstAction, minutes: 10 }
+  ];
+  if (habits.indexOf('wrongbook') < 0) {
+    list.push({ text: '建一个错题本：只写题干、错因、正确思路三行。', minutes: 10 });
+  } else if (answers.rhythm === 'weekend') {
+    list.push({ text: '把周六上午留出 60 分钟给语文，平日只做 15 分钟。', minutes: 5 });
+  } else if (answers.rhythm === 'everyOther') {
+    list.push({ text: '在日历上标出隔天的一个 30 分钟时段，先排两周。', minutes: 5 });
+  } else if (answers.rhythm === 'flexible') {
+    list.push({ text: '先只定一个 20 分钟保底时段，别把计划排满。', minutes: 5 });
+  } else {
+    list.push({ text: '选一个每天都能守住的固定时段，先从 20 分钟开始。', minutes: 5 });
+  }
+  return list;
+}
+
+function buildResult(answers) {
+  var scores = scoreAnswers(answers);
+  var order = ['basic', 'classic', 'reading', 'writing'];
+  var ranked = Object.keys(scores).sort(function (a, b) {
+    return scores[b] - scores[a] || order.indexOf(a) - order.indexOf(b);
+  }).slice(0, 2);
+  var daily = TIME[answers.time] || TIME['30'];
+  var focus = ranked.map(function (key, index) {
+    return {
+      key: key,
+      rank: index === 0 ? '01' : '02',
+      tag: index === 0 ? '优先突破' : '同步稳住',
+      name: MODULES[key].name,
+      why: whyFor(key, answers),
+      actions: MODULES[key].actions
+    };
+  });
+  var start = SCORE_LABELS[answers.score] || '待诊断';
+  var target = GOAL_LABELS[answers.goal] || '先稳住当前水平';
+  return {
+    id: reportId(answers),
+    date: formatDate(state.finishedAt ? new Date(state.finishedAt) : new Date()),
+    start: start,
+    target: target,
+    headline: '未来 4 周，先抓' + focus[0].name + ' + ' + focus[1].name + '。',
+    summary: '你不需要一次补所有模块。' + scheduleLine(answers, daily) +
+      '先把' + focus[0].name + '变成固定动作，再用' + focus[1].name + '拉开差距。',
+    metrics: [
+      { label: '每日投入', value: daily.label },
+      { label: '第一优先', value: focus[0].name },
+      { label: '计划周期', value: '28 天' }
+    ],
+    focus: focus,
+    timeline: buildTimeline(answers, focus, daily),
+    actions: buildActions(answers, focus),
+    note: '这份报告根据你的自述生成，是学习建议，不是分数承诺。真正拉开差距的，是接下来 28 天里能重复的那部分。'
+  };
+}
+/* ---------- 状态 ---------- */
+var state = {
+  view: 'intro',
+  step: 0,
+  answers: {},
+  startedAt: null,
+  finishedAt: null,
+  checks: {}
+};
+
+var app = document.getElementById('app');
+var progressBar = document.getElementById('progressBar');
+var countEl = document.getElementById('count');
+var restartTop = document.getElementById('restartTop');
+var toastEl = document.getElementById('toast');
+var toastTimer = null;
+
+function hasAnyAnswer() {
+  return Object.keys(state.answers).some(function (key) { return hasValue(state.answers[key]); });
+}
+
+function save() {
+  var payload = {
+    version: 1,
+    view: state.view,
+    step: state.step,
+    answers: state.answers,
+    startedAt: state.startedAt,
+    finishedAt: state.finishedAt,
+    checks: state.checks,
+    savedAt: new Date().toISOString()
+  };
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  } catch (error) {
+    /* 隐私模式或空间不足：页面仍可继续，只是不保存 */
+  }
+}
+
+function load() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    var data = JSON.parse(raw);
+    if (!data || data.version !== 1) return false;
+    state.answers = data.answers && typeof data.answers === 'object' ? data.answers : {};
+    state.step = Math.max(0, parseInt(data.step, 10) || 0);
+    state.startedAt = typeof data.startedAt === 'string' ? data.startedAt : null;
+    state.finishedAt = typeof data.finishedAt === 'string' ? data.finishedAt : null;
+    state.checks = data.checks && typeof data.checks === 'object' ? data.checks : {};
+    state.view = ['intro', 'question', 'result'].indexOf(data.view) >= 0 ? data.view : 'intro';
+    sanitizeAnswers();
+    if (!hasAnyAnswer()) {
+      state.view = 'intro';
+      state.finishedAt = null;
+    }
+    if (state.view === 'result' && !state.finishedAt) {
+      state.finishedAt = new Date().toISOString();
+    }
+    var visible = visibleQuestions();
+    if (state.view === 'question') {
+      state.step = Math.min(state.step, Math.max(0, visible.length - 1));
+    }
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+function start() {
+  state.view = 'question';
+  state.step = 0;
+  state.startedAt = state.startedAt || new Date().toISOString();
+  state.finishedAt = null;
+  state.checks = {};
+  save();
+  render();
+}
+
+function resume() {
+  if (state.finishedAt) {
+    state.view = 'result';
+  } else {
+    state.view = 'question';
+    var visible = visibleQuestions();
+    state.step = Math.min(state.step, Math.max(0, visible.length - 1));
+  }
+  save();
+  render();
+}
+
+function editAnswers() {
+  state.view = 'question';
+  state.step = 0;
+  save();
+  render();
+  showToast('答案已保留，改完再生成一次。');
+}
+
+function finish() {
+  state.view = 'result';
+  state.finishedAt = new Date().toISOString();
+  state.checks = {};
+  save();
+  render();
+  showToast('报告已生成，答案仍只保存在本机。');
+}
+
+function resetAll() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (error) {
+    /* 忽略 */
+  }
+  state.view = 'intro';
+  state.step = 0;
+  state.answers = {};
+  state.startedAt = null;
+  state.finishedAt = null;
+  state.checks = {};
+  render();
+  showToast('已清空本机记录。');
+}
+
+function currentQuestion() {
+  var visible = visibleQuestions();
+  if (!visible.length) return null;
+  var index = Math.min(Math.max(0, state.step), visible.length - 1);
+  return visible[index];
+}
+
+function showError(message) {
+  var box = document.getElementById('qError');
+  if (!box) return;
+  box.textContent = message;
+  box.classList.add('show');
+}
+
+function hideError() {
+  var box = document.getElementById('qError');
+  if (box) box.classList.remove('show');
+}
+
+function choose(value) {
+  var question = currentQuestion();
+  if (!question) return;
+  if (question.type === 'multi') {
+    var current = Array.isArray(state.answers[question.id]) ? state.answers[question.id].slice() : [];
+    var index = current.indexOf(value);
+    if (index >= 0) {
+      current.splice(index, 1);
+    } else {
+      if (question.max && current.length >= question.max) {
+        showError('最多选 ' + question.max + ' 项，先取消一个再选。');
+        return;
+      }
+      current.push(value);
+    }
+    state.answers[question.id] = current;
+    if (question.id === 'modules' && current.indexOf('unsure') < 0) {
+      delete state.answers.focusGuess;
+    }
+  } else {
+    state.answers[question.id] = value;
+  }
+  hideError();
+  save();
+  refreshOptions(question);
+}
+
+function refreshOptions(question) {
+  var options = app.querySelectorAll('.option');
+  Array.prototype.forEach.call(options, function (button) {
+    var value = button.getAttribute('data-value');
+    var selected = question.type === 'multi'
+      ? Array.isArray(state.answers[question.id]) && state.answers[question.id].indexOf(value) >= 0
+      : state.answers[question.id] === value;
+    button.classList.toggle('sel', selected);
+    button.setAttribute('aria-checked', selected ? 'true' : 'false');
+  });
+  var counter = document.getElementById('multiCount');
+  if (counter) {
+    var count = Array.isArray(state.answers[question.id]) ? state.answers[question.id].length : 0;
+    counter.innerHTML = '已选 <b>' + count + '</b> / ' + question.max;
+  }
+}
+
+function nextStep() {
+  var question = currentQuestion();
+  if (!question) return;
+  if (!hasAnswer(question)) {
+    showError(question.type === 'multi' ? '至少选 1 项再继续。' : '先选一项再继续。');
+    return;
+  }
+  if (question.type === 'multi' && question.max) {
+    var count = state.answers[question.id].length;
+    if (count > question.max) {
+      showError('最多选 ' + question.max + ' 项。');
+      return;
+    }
+  }
+  var visible = visibleQuestions();
+  var index = visible.indexOf(question);
+  if (index === visible.length - 1) {
+    finish();
+  } else {
+    state.step = index + 1;
+    save();
+    render();
+  }
+}
+
+function prevStep() {
+  var visible = visibleQuestions();
+  var question = currentQuestion();
+  var index = visible.indexOf(question);
+  if (index > 0) {
+    state.step = index - 1;
+    save();
+    render();
+  }
+}
+
+/* ---------- 渲染 ---------- */
+function render() {
+  var visible = visibleQuestions();
+  var total = visible.length;
+  if (state.step >= total) state.step = Math.max(0, total - 1);
+
+  var progress = 0;
+  if (state.view === 'question') progress = total ? ((Math.min(state.step, total - 1) + 1) / total) * 100 : 0;
+  if (state.view === 'result') progress = 100;
+  progressBar.style.width = Math.round(progress) + '%';
+
+  if (state.view === 'question') {
+    countEl.textContent = 'Q' + (Math.min(state.step, total - 1) + 1) + ' / ' + pad2(total);
+  } else if (state.view === 'result') {
+    countEl.textContent = '报告';
+  } else {
+    countEl.textContent = '8 问';
+  }
+  restartTop.hidden = state.view === 'intro' && !hasAnyAnswer();
+
+  if (state.view === 'intro') {
+    app.innerHTML = renderIntro();
+  } else if (state.view === 'question') {
+    app.innerHTML = renderQuestion();
+  } else {
+    app.innerHTML = renderResult();
+  }
+
+  if (state.view !== 'intro') {
+    var title = document.getElementById('screenTitle');
+    if (title) {
+      setTimeout(function () {
+        try { title.focus({ preventScroll: true }); } catch (error) { title.focus(); }
+      }, 0);
+    }
+  }
+  window.scrollTo(0, 0);
+}
+
+function renderIntro() {
+  var saved = hasAnyAnswer();
+  var done = !!state.finishedAt;
+  var cta = '';
+  var resumeNote = '';
+
+  if (done) {
+    cta = '<button class="btn pri block" type="button" data-act="resume">查看上次诊断 <span aria-hidden="true">→</span></button>' +
+      '<button class="btn ghost block" type="button" data-act="edit">修改上次答案</button>' +
+      '<button class="btn text" type="button" data-act="restart">重新开始</button>';
+    resumeNote = '上次报告已保存在本机，可以随时回看。';
+  } else if (saved) {
+    cta = '<button class="btn pri block" type="button" data-act="resume">继续上次填写 <span aria-hidden="true">→</span></button>' +
+      '<button class="btn text" type="button" data-act="restart">重新开始</button>';
+    resumeNote = '上次填到第 ' + Math.min(state.step + 1, visibleQuestions().length) + ' 题，答案还在。';
+  } else {
+    cta = '<button class="btn pri block" type="button" data-act="start">开始诊断 <span aria-hidden="true">→</span></button>';
+  }
+
+  return '<section class="screen intro">' +
+    '<div class="intro-top">' +
+      '<div><div class="kicker">语文提分 · 8 问诊断</div></div>' +
+      '<div class="stamp" aria-hidden="true">诊断</div>' +
+    '</div>' +
+    '<h1 id="screenTitle">把语文的力气，<br>用在<em>会提分</em>的地方。</h1>' +
+    '<p class="lede">8 个问题，看看你现在的语文力气该往哪使。填完会得到一份 4 周侧重、每天动作，以及先抓的模块。</p>' +
+    '<div class="meta-chips">' +
+      '<span class="meta-chip"><b>8</b> 个问题</span>' +
+      '<span class="meta-chip">约 <b>2</b> 分钟</span>' +
+      '<span class="meta-chip">按最近一次考试选</span>' +
+    '</div>' +
+    '<div class="cta-row">' + cta + '</div>' +
+    (resumeNote ? '<p class="intro-note">' + esc(resumeNote) + '</p>' : '<p class="intro-note">没有标准答案，按真实情况选就好。</p>') +
+    '<div class="preview-card">' +
+      '<div class="preview-kicker">填完你会拿到</div>' +
+      '<div class="preview-title">一份能直接执行的语文诊断</div>' +
+      '<div class="preview-list">' +
+        '<div class="preview-item"><span class="preview-num">1</span><span>先抓哪两块，以及为什么是它们</span></div>' +
+        '<div class="preview-item"><span class="preview-num">2</span><span>每天 15–60 分钟，具体怎么排</span></div>' +
+        '<div class="preview-item"><span class="preview-num">3</span><span>未来 4 周，每周只做一件大事</span></div>' +
+      '</div>' +
+      '<div class="handnote">先诊断，再用力。</div>' +
+    '</div>' +
+    '<p class="intro-note">答案只保存在这台设备的浏览器里，不上传、不注册。</p>' +
+  '</section>';
+}
+
+function renderQuestion() {
+  var question = currentQuestion();
+  if (!question) return renderIntro();
+  var visible = visibleQuestions();
+  var index = visible.indexOf(question);
+  var total = visible.length;
+  var selectedValues = state.answers[question.id];
+  var options = question.options.map(function (option, i) {
+    var selected = question.type === 'multi'
+      ? Array.isArray(selectedValues) && selectedValues.indexOf(option.value) >= 0
+      : selectedValues === option.value;
+    var desc = option.desc ? '<small>' + esc(option.desc) + '</small>' : '';
+    return '<button type="button" class="option' + (question.type === 'multi' ? ' multi' : '') + (selected ? ' sel' : '') + '"' +
+      ' data-act="option" data-value="' + esc(option.value) + '"' +
+      ' role="' + (question.type === 'multi' ? 'checkbox' : 'radio') + '"' +
+      ' aria-checked="' + (selected ? 'true' : 'false') + '">' +
+      '<span class="letter" aria-hidden="true">' + String.fromCharCode(65 + i) + '</span>' +
+      '<span class="body"><b>' + esc(option.label) + '</b>' + desc + '</span>' +
+      '<span class="mark" aria-hidden="true">✓</span>' +
+    '</button>';
+  }).join('');
+
+  var counter = '';
+  if (question.type === 'multi') {
+    var count = Array.isArray(selectedValues) ? selectedValues.length : 0;
+    counter = '<div class="multi-count" id="multiCount">已选 <b>' + count + '</b> / ' + question.max + '</div>';
+  }
+
+  var extra = '';
+  if (question.type === 'text') {
+    var value = state.answers[question.id] || '';
+    var limit = question.maxlength || 200;
+    extra = '<div class="option-text"><textarea id="textAnswer" maxlength="' + limit + '" placeholder="' + esc(question.placeholder || '写在这里…') + '">' + esc(value) + '</textarea>' +
+      '<div class="hint"><span id="textCount">' + value.length + '</span> / ' + limit + '</div></div>';
+  }
+
+  return '<section class="screen q-screen">' +
+    '<div class="q-head"><span class="q-section">' + esc(question.section) + '</span><span class="q-index">Q' + (index + 1) + ' / ' + pad2(total) + '</span></div>' +
+    '<h1 class="q-title" id="screenTitle" tabindex="-1">' + esc(question.title) + '</h1>' +
+    '<p class="q-help">' + esc(question.help || '') + '</p>' +
+    '<div class="options" role="' + (question.type === 'multi' ? 'group' : 'radiogroup') + '" aria-labelledby="screenTitle">' + options + '</div>' +
+    counter + extra +
+    '<div class="q-error" id="qError" role="status" aria-live="polite"></div>' +
+    '<div class="q-actions">' +
+      '<button class="btn ghost" type="button" data-act="prev"' + (index === 0 ? ' disabled' : '') + '>上一题</button>' +
+      '<button class="btn pri" type="button" data-act="next">' + (index === total - 1 ? '生成结果' : '下一题') + ' <span aria-hidden="true">→</span></button>' +
+    '</div>' +
+    '<p class="q-save">已自动保存 · 可以随时退出</p>' +
+  '</section>';
+}
+
+function renderResult() {
+  var result = buildResult(state.answers);
+  var metrics = result.metrics.map(function (metric) {
+    return '<div class="metric"><b>' + esc(metric.value) + '</b><span>' + esc(metric.label) + '</span></div>';
+  }).join('');
+  var focus = result.focus.map(function (item) {
+    var actions = item.actions.map(function (text) { return '<li>' + esc(text) + '</li>'; }).join('');
+    return '<div class="focus-card">' +
+      '<div class="focus-head"><div><div class="focus-rank">' + esc(item.rank) + ' · 主攻</div><div class="focus-name">' + esc(item.name) + '</div></div>' +
+      '<span class="focus-tag">' + esc(item.tag) + '</span></div>' +
+      '<p class="focus-why">' + esc(item.why) + '</p>' +
+      '<ul class="focus-actions">' + actions + '</ul>' +
+    '</div>';
+  }).join('');
+  var timeline = result.timeline.map(function (item) {
+    return '<div class="tl-item"><div class="tl-week">' + esc(item.week) + '</div><div class="tl-title">' + esc(item.title) + '</div><div class="tl-detail">' + esc(item.detail) + '</div></div>';
+  }).join('');
+  var todos = result.actions.map(function (item, i) {
+    var key = 'a' + i;
+    var checked = state.checks[key] ? ' checked' : '';
+    var done = checked ? ' done' : '';
+    return '<label class="todo' + done + '"><input type="checkbox" data-act="check" data-key="' + key + '"' + checked + '>' +
+      '<span>' + esc(item.text) + '<small>约 ' + item.minutes + ' 分钟</small></span></label>';
+  }).join('');
+
+  return '<section class="screen report">' +
+    '<div class="report-top">' +
+      '<div>' +
+        '<div class="report-kicker">语文提分 · 诊断报告</div>' +
+        '<div class="report-id">No. ' + esc(result.id) + ' · ' + esc(result.date) + '</div>' +
+      '</div>' +
+      '<div class="report-stamp" aria-hidden="true">已诊断</div>' +
+    '</div>' +
+    '<h1 id="screenTitle" tabindex="-1">' + esc(result.headline) + '</h1>' +
+    '<p class="report-summary">' + esc(result.summary) + '</p>' +
+    '<div class="report-path"><span>起点</span> <b>' + esc(result.start) + '</b> <span class="arrow" aria-hidden="true">→</span> <span>目标</span> <b>' + esc(result.target) + '</b></div>' +
+    '<div class="metrics">' + metrics + '</div>' +
+    '<h2 class="section-title">先抓这两块</h2>' +
+    focus +
+    '<h2 class="section-title">未来 4 周</h2>' +
+    '<div class="timeline">' + timeline + '</div>' +
+    '<h2 class="section-title">今晚就能做</h2>' +
+    '<div class="todo-list">' + todos + '</div>' +
+    '<p class="report-note">' + esc(result.note) + '</p>' +
+    '<div class="report-actions">' +
+      '<a class="btn pri block" href="plan.html">打开 28 天语文计划 <span aria-hidden="true">→</span></a>' +
+      '<button class="btn ghost block" type="button" data-act="print">保存 / 打印这份报告</button>' +
+      '<button class="btn text" type="button" data-act="edit">回去修改答案</button>' +
+      '<button class="btn text" type="button" data-act="restart">重新诊断</button>' +
+    '</div>' +
+    '<p class="report-footer">由「问卷工坊」示例生成 · 答案只保存在本机</p>' +
+  '</section>';
+}
+
+/* ---------- 提示与弹层 ---------- */
+function showToast(message) {
+  toastEl.textContent = message;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () {
+    toastEl.classList.remove('show');
+  }, 2200);
+}
+
+var modal = document.getElementById('modal');
+var modalTitle = document.getElementById('modalTitle');
+var modalText = document.getElementById('modalText');
+var modalCancel = document.getElementById('modalCancel');
+var modalConfirm = document.getElementById('modalConfirm');
+var modalAction = null;
+
+function openModal(options) {
+  modalTitle.textContent = options.title;
+  modalText.textContent = options.text;
+  modalConfirm.textContent = options.confirmText || '确定';
+  modalCancel.hidden = options.cancel === false;
+  modalAction = options.action || null;
+  modal.hidden = false;
+  setTimeout(function () { modalConfirm.focus(); }, 0);
+}
+
+function closeModal() {
+  modal.hidden = true;
+  modalAction = null;
+}
+
+function askReset() {
+  openModal({
+    title: '重新开始？',
+    text: '这会清空本机的答案、报告和勾选记录，且不能恢复。',
+    confirmText: '清空并重来',
+    cancel: true,
+    action: resetAll
+  });
+}
+
+/* ---------- 事件 ---------- */
+app.addEventListener('click', function (event) {
+  var target = event.target.closest('[data-act]');
+  if (!target) return;
+  var act = target.getAttribute('data-act');
+  if (act === 'option') {
+    event.preventDefault();
+    choose(target.getAttribute('data-value'));
+    return;
+  }
+  if (act === 'start') {
+    event.preventDefault();
+    start();
+    return;
+  }
+  if (act === 'resume') {
+    event.preventDefault();
+    resume();
+    return;
+  }
+  if (act === 'view-result') {
+    event.preventDefault();
+    if (state.finishedAt) {
+      state.view = 'result';
+      save();
+      render();
+    } else {
+      finish();
+    }
+    return;
+  }
+  if (act === 'edit') {
+    event.preventDefault();
+    editAnswers();
+    return;
+  }
+  if (act === 'next') {
+    event.preventDefault();
+    nextStep();
+    return;
+  }
+  if (act === 'prev') {
+    event.preventDefault();
+    prevStep();
+    return;
+  }
+  if (act === 'restart') {
+    event.preventDefault();
+    askReset();
+    return;
+  }
+  if (act === 'print') {
+    event.preventDefault();
+    window.print();
+    return;
+  }
+  if (act === 'check') {
+    return;
+  }
+});
+
+app.addEventListener('change', function (event) {
+  var input = event.target.closest('input[data-act="check"]');
+  if (!input) return;
+  var key = input.getAttribute('data-key');
+  state.checks[key] = input.checked;
+  save();
+  var label = input.closest('.todo');
+  if (label) label.classList.toggle('done', input.checked);
+  var all = app.querySelectorAll('.todo input');
+  if (all.length) {
+    var done = Array.prototype.every.call(all, function (item) { return item.checked; });
+    if (done) showToast('今晚的动作都排上了，剩下的交给明天。');
+  }
+});
+
+app.addEventListener('input', function (event) {
+  if (event.target.id !== 'textAnswer') return;
+  var question = currentQuestion();
+  if (!question) return;
+  state.answers[question.id] = event.target.value;
+  save();
+  var counter = document.getElementById('textCount');
+  if (counter) counter.textContent = event.target.value.length;
+});
+
+restartTop.addEventListener('click', function () {
+  if (hasAnyAnswer() || state.finishedAt) askReset();
+});
+
+document.getElementById('privacyBtn').addEventListener('click', function () {
+  openModal({
+    title: '答案只保存在本机',
+    text: '这份问卷不注册、不联网、不埋统计。答案写在当前浏览器的 localStorage 里，换浏览器或清除站点数据后会丢失。你可以在结果页打印报告，或随时点「重新开始」清空记录。',
+    confirmText: '知道了',
+    cancel: false
+  });
+});
+
+modalCancel.addEventListener('click', closeModal);
+modalConfirm.addEventListener('click', function () {
+  var action = modalAction;
+  closeModal();
+  if (action) action();
+});
+modal.addEventListener('click', function (event) {
+  if (event.target === modal) closeModal();
+});
+
+document.addEventListener('keydown', function (event) {
+  if (!modal.hidden) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeModal();
+      return;
+    }
+    if (event.key === 'Tab') {
+      var focusables = [];
+      if (!modalCancel.hidden) focusables.push(modalCancel);
+      focusables.push(modalConfirm);
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    return;
+  }
+  if (state.view !== 'question') return;
+  if (event.key === 'Enter' && !event.isComposing) {
+    var tag = (event.target.tagName || '').toLowerCase();
+    if (tag === 'button' || tag === 'a' || tag === 'input' || tag === 'textarea') return;
+    event.preventDefault();
+    nextStep();
+  }
+});
+
+/* ---------- 启动 ---------- */
+var restored = load();
+render();
+if (restored && state.view !== 'intro') {
+  showToast(state.view === 'result' ? '已恢复上次报告。' : '已恢复上次填写。');
+}
+
+</script>
+</body>
+</html>

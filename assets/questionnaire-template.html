@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F6F7F9">
+<title>问卷模板 · 学习方式匹配</title>
+<style>
+/* 问卷模板：复制这个文件，先改 QUESTIONS / STYLE / BLOCK / RESULT 文案。
+   单文件、无外部依赖；答案只写 localStorage。 */
+:root{
+  --bg:#F6F7F9;--card:#FFF;--ink:#1B2230;--muted:#5F6672;--line:#E1E4E9;
+  --accent:#C23B3B;--accent-soft:#FAEAEA;--ok:#2F7A5A;--ok-soft:#E4F1EA;
+  --radius:10px;
+  --font-sans:'Noto Sans SC','PingFang SC',system-ui,'Microsoft YaHei',sans-serif;
+  --font-serif:'Noto Serif SC','Songti SC','STSong',Georgia,serif;
+  --font-en:Georgia,'Iowan Old Style','Times New Roman',serif;
+  --shadow:0 4px 14px rgba(27,34,48,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-font-smoothing:antialiased;background:var(--bg)}
+body{margin:0;background:none;color:var(--ink);font:1rem/1.7 var(--font-sans);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(280px 240px at 6% 0%,rgba(194,59,59,.10),transparent 70%),
+    radial-gradient(300px 280px at 100% 18%,rgba(47,95,158,.07),transparent 70%),
+    linear-gradient(rgba(27,34,48,.022) 1px,transparent 1px) 0 0/100% 30px,
+    var(--bg);
+}
+button,input,textarea{font-family:inherit}
+button{color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chrome{position:sticky;top:0;z-index:30;max-width:560px;margin:0 auto;background:rgba(246,247,249,.94);border-bottom:1px solid rgba(27,34,48,.06)}
+@supports((-webkit-backdrop-filter:blur(10px)) or (backdrop-filter:blur(10px))){
+  .chrome{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 9px}
+.brand{min-width:0}
+.brand-kicker{display:block;font-size:.6rem;line-height:1.5;letter-spacing:.13em;color:var(--accent);font-weight:700}
+.brand b{display:block;font-family:var(--font-serif);font-size:1rem;line-height:1.35}
+.top-right{display:flex;align-items:center;gap:7px;flex:none}
+.count{font-family:var(--font-en);font-size:.74rem;color:var(--muted);white-space:nowrap}
+.icon-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.66);color:var(--muted);font-size:1rem;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.icon-btn[hidden]{display:none}
+.progress-wrap{padding:0 16px 9px}
+.progress{height:3px;background:rgba(27,34,48,.08);border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .28s ease}
+main{max-width:560px;margin:0 auto;padding:20px 16px 30px}
+.screen{animation:rise .24s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 16px;border-radius:9px;border:1px solid transparent;font-size:.9rem;font-weight:700;line-height:1.4;cursor:pointer;text-decoration:none;transition:transform .14s ease,background-color .18s,border-color .18s}
+.btn:active{transform:scale(.975)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(194,59,59,.22)}
+.btn.ghost{background:rgba(255,255,255,.62);border-color:var(--line);color:var(--ink)}
+.btn.soft{background:var(--accent-soft);border-color:rgba(194,59,59,.18);color:var(--accent)}
+.btn.text{min-height:36px;padding:6px 8px;background:none;border-color:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.btn[disabled]{opacity:.42;cursor:not-allowed;transform:none}
+.kicker{font-size:.64rem;letter-spacing:.13em;color:var(--accent);font-weight:700;text-transform:uppercase}
+.intro{padding:8px 0 4px}
+.intro h1{font-family:var(--font-serif);font-size:clamp(1.9rem,6vw,2.5rem);line-height:1.3;letter-spacing:-.02em;margin:14px 0 10px}
+.intro h1 em{font-style:normal;color:var(--accent)}
+.intro .lede{color:var(--muted);font-size:.92rem;margin:0 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 22px}
+.chips span{background:rgba(255,255,255,.68);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:.7rem;color:var(--muted)}
+.intro-points{list-style:none;margin:0 0 24px;padding:0;border-top:1px solid var(--line)}
+.intro-points li{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:.82rem;color:var(--muted)}
+.intro-points b{color:var(--ink);font-family:var(--font-en);font-size:.72rem;flex:0 0 22px;padding-top:2px}
+.intro-actions{display:flex;flex-wrap:wrap;gap:9px}
+.save-note{font-size:.68rem;color:var(--muted);text-align:center;margin:14px 0 0}
+.q-head{margin:0 0 18px}
+.q-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.66rem;color:var(--muted);letter-spacing:.04em}
+.q-meta .section{color:var(--accent);font-weight:700}
+.q-head h2{font-family:var(--font-serif);font-size:clamp(1.45rem,5vw,1.9rem);line-height:1.4;margin:10px 0 6px;letter-spacing:-.01em}
+.q-head p{font-size:.8rem;color:var(--muted);margin:0;line-height:1.75}
+.options{display:grid;gap:8px;margin:0 0 10px}
+.option{width:100%;display:flex;align-items:flex-start;gap:11px;text-align:left;background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:var(--radius);padding:12px 12px;cursor:pointer;transition:border-color .16s,background .16s,box-shadow .16s}
+.option:hover{border-color:#C9CED7;background:#fff}
+.option .mark{width:25px;height:25px;flex:0 0 25px;border-radius:50%;border:1px solid #C9CED7;background:#fff;display:grid;place-items:center;font-family:var(--font-en);font-size:.7rem;color:var(--muted);margin-top:1px}
+.option .copy{min-width:0;flex:1}
+.option b{display:block;font-size:.88rem;line-height:1.5}
+.option small{display:block;font-size:.72rem;color:var(--muted);line-height:1.6;margin-top:1px}
+.option .tick{width:18px;height:18px;flex:0 0 18px;border-radius:50%;border:1px solid #D5D9DF;margin-top:3px;display:grid;place-items:center;color:transparent;font-size:.68rem}
+.option[aria-pressed="true"]{border-color:var(--accent);background:#FFF9F8;box-shadow:0 0 0 1px rgba(194,59,59,.08)}
+.option[aria-pressed="true"] .mark{background:var(--accent);border-color:var(--accent);color:#fff}
+.option[aria-pressed="true"] .tick{background:var(--accent);border-color:var(--accent);color:#fff}
+.text-wrap{margin:0 0 8px}
+.text-wrap label{display:block;font-size:.75rem;color:var(--muted);margin-bottom:6px}
+.text-input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px 12px;font-size:16px;line-height:1.5;color:var(--ink)}
+.text-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(194,59,59,.10)}
+.error{color:var(--accent);font-size:.74rem;min-height:20px;margin:2px 0 0;line-height:1.5}
+.actions{display:flex;gap:8px;align-items:center;margin-top:14px}
+.actions .btn{flex:1}
+.actions .btn.back{flex:0 0 auto;min-width:88px}
+.q-save{font-size:.66rem;color:var(--muted);text-align:center;margin:12px 0 0}
+.report-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
+.report-head .kicker{display:block;margin-bottom:4px}
+.report-id{font-family:var(--font-en);font-size:.68rem;color:var(--muted);text-align:right;line-height:1.6}
+.report-title{font-family:var(--font-serif);font-size:clamp(1.5rem,5vw,2rem);line-height:1.45;letter-spacing:-.02em;margin:0 0 8px}
+.report-title em{font-style:normal;color:var(--accent)}
+.report-summary{font-size:.82rem;color:var(--muted);margin:0 0 18px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:var(--radius);background:rgba(255,255,255,.7);margin:0 0 18px;overflow:hidden}
+.metrics div{padding:11px 8px;text-align:center;border-right:1px solid var(--line)}
+.metrics div:last-child{border-right:0}
+.metrics b{display:block;font-family:var(--font-en);font-size:1.05rem;line-height:1.3}
+.metrics span{display:block;font-size:.62rem;color:var(--muted);margin-top:2px}
+.focus-card{background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:0 0 10px}
+.focus-card .f-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.focus-card .f-no{font-family:var(--font-en);font-size:.64rem;color:var(--accent);letter-spacing:.08em}
+.focus-card .f-tag{font-size:.6rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 7px;white-space:nowrap}
+.focus-card h3{font-family:var(--font-serif);font-size:1.15rem;margin:4px 0 3px}
+.focus-card .why{font-size:.76rem;color:var(--muted);margin:0 0 8px}
+.focus-card ul{margin:0;padding:0;list-style:none;border-top:1px solid var(--line);padding-top:7px}
+.focus-card li{font-size:.76rem;color:var(--ink);position:relative;padding-left:14px;margin:4px 0;line-height:1.65}
+.focus-card li:before{content:"→";position:absolute;left:0;color:var(--accent);font-size:.7rem}
+.timeline{border:1px solid var(--line);border-radius:var(--radius);background:rgba(255,255,255,.66);overflow:hidden;margin:0 0 16px}
+.tl-row{display:flex;gap:12px;padding:11px 12px;border-bottom:1px solid var(--line)}
+.tl-row:last-child{border-bottom:0}
+.tl-week{flex:0 0 48px;font-family:var(--font-en);font-size:.66rem;color:var(--accent);font-weight:700;padding-top:2px}
+.tl-copy b{display:block;font-size:.8rem;line-height:1.5}
+.tl-copy span{display:block;font-size:.7rem;color:var(--muted);line-height:1.6}
+.action-list{list-style:none;margin:0 0 16px;padding:0;border-top:1px solid var(--line)}
+.action-list li{border-bottom:1px solid var(--line)}
+.action-list label{display:flex;align-items:flex-start;gap:10px;padding:10px 2px;font-size:.78rem;line-height:1.6;cursor:pointer}
+.action-list input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent);flex:0 0 18px}
+.action-list input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(95,102,114,.45)}
+.report-actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.report-actions .btn{flex:1 1 auto}
+.foot{max-width:560px;margin:0 auto;padding:0 16px calc(22px + env(safe-area-inset-bottom));color:var(--muted);font-size:.64rem;text-align:center;line-height:1.8}
+.modal[hidden]{display:none}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(27,34,48,.42);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-card{width:100%;max-width:330px;background:#fff;border-radius:14px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.18)}
+.modal-card h2{font-family:var(--font-serif);font-size:1.15rem;margin:0 0 6px}
+.modal-card p{font-size:.8rem;color:var(--muted);margin:0 0 16px;line-height:1.7}
+.modal-actions{display:flex;gap:8px}
+.modal-actions .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,12px);z-index:90;background:#1B2230;color:#fff;font-size:.74rem;line-height:1.5;padding:9px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:390px){
+  main{padding-left:14px;padding-right:14px}
+  .topbar{padding-left:14px;padding-right:14px}
+  .progress-wrap{padding-left:14px;padding-right:14px}
+  .option{padding:11px 10px}
+  .focus-card{padding:12px}
+  .metrics b{font-size:.98rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important}
+  .screen{animation:none}
+  .progress i{transition:none}
+  .toast{transition:none}
+}
+@media print{
+  body{background:#fff}
+  body::before,.chrome,.foot,.report-actions,.toast,.modal{display:none!important}
+  main{max-width:none;padding:0}
+  .screen{animation:none}
+  .focus-card,.timeline,.metrics{break-inside:avoid}
+  .report-title{font-size:1.7rem}
+}
+</style>
+</head>
+<body>
+<header class="chrome">
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-kicker">QUESTIONNAIRE TEMPLATE</span>
+      <b>学习方式匹配</b>
+    </div>
+    <div class="top-right">
+      <span class="count" id="count">6 问</span>
+      <button class="icon-btn" id="restartTop" type="button" aria-label="重新开始" hidden>↺</button>
+    </div>
+  </div>
+  <div class="progress-wrap"><div class="progress" aria-hidden="true"><i id="progressBar"></i></div></div>
+</header>
+
+<main id="app"></main>
+<footer class="foot">单文件问卷模板 · 答案只保存在本机 · 可打印 / 导出 JSON</footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle">重新开始？</h2>
+    <p>当前答案会被清空，且不能恢复。要重新填一遍吗？</p>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modalCancel" type="button">取消</button>
+      <button class="btn pri" id="modalOk" type="button">清空并重来</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- 1. 改这里：题目 ---------- */
+var STORAGE_KEY = 'questionnaire-template:v1';
+
+var QUESTIONS = [
+  {
+    id: 'goal', section: '目标', type: 'single',
+    title: '你这次最想解决什么？',
+    help: '选一个最具体的，不要选「都想」。',
+    options: [
+      { value: 'exam', label: '通过一场考试', desc: '有明确日期和范围' },
+      { value: 'work', label: '用在工作里', desc: '能马上上手更好' },
+      { value: 'hobby', label: '纯兴趣', desc: '不想被进度追着跑' },
+      { value: 'other', label: '其他', desc: '下面补充一句' }
+    ]
+  },
+  {
+    id: 'goalOther', section: '目标', type: 'text',
+    showIf: { id: 'goal', equals: 'other' },
+    title: '具体想学什么？',
+    help: '一句话就够，比如「看懂财报」「准备雅思口语」。',
+    placeholder: '例如：三个月内能独立做数据分析',
+    required: true
+  },
+  {
+    id: 'level', section: '起点', type: 'single',
+    title: '你现在大概在哪个位置？',
+    help: '按真实水平选，不按「应该到哪」。',
+    options: [
+      { value: 'zero', label: '完全零基础', desc: '从概念和术语开始' },
+      { value: 'basic', label: '能看懂一点', desc: '需要有人带着做' },
+      { value: 'solo', label: '能独立完成小任务', desc: '想补结构和效率' },
+      { value: 'advanced', label: '已经比较熟', desc: '想突破瓶颈' }
+    ]
+  },
+  {
+    id: 'time', section: '投入', type: 'single',
+    title: '每周能稳定投入多少？',
+    help: '按普通工作日的真实情况算，不按周末冲刺。',
+    options: [
+      { value: '2', label: '2 小时以内', desc: '每天 15 分钟左右' },
+      { value: '4', label: '3–4 小时', desc: '每周 3–4 次' },
+      { value: '6', label: '5–6 小时', desc: '可以排一个小项目' },
+      { value: '8', label: '7 小时以上', desc: '想系统学一轮' }
+    ]
+  },
+  {
+    id: 'style', section: '方式', type: 'multi', max: 2,
+    title: '哪种学习方式对你最有效？',
+    help: '最多选 2 项。选你真正会用的，不选看起来高级的。',
+    options: [
+      { value: 'video', label: '看视频 / 跟练', desc: '有人演示，跟着做' },
+      { value: 'docs', label: '读文档 / 看书', desc: '自己控制节奏' },
+      { value: 'project', label: '直接做项目', desc: '在任务里补知识' },
+      { value: 'practice', label: '找人练 / 被反馈', desc: '讲给别人听、被纠正' }
+    ]
+  },
+  {
+    id: 'block', section: '障碍', type: 'multi', max: 2,
+    title: '最可能卡住你的是什么？',
+    help: '最多选 2 项。选过去真的发生过的，不选担心的。',
+    options: [
+      { value: 'time', label: '没时间', desc: '一忙就停' },
+      { value: 'stick', label: '难坚持', desc: '开头热，后面散' },
+      { value: 'direction', label: '不知道先学什么', desc: '资料太多，选不出来' },
+      { value: 'apply', label: '学了不会用', desc: '看懂了，做不出来' }
+    ]
+  }
+];
+
+/* ---------- 2. 改这里：结果文案 ---------- */
+var STYLE = {
+  video: {
+    name: '看视频 / 跟练',
+    why: '你需要先看到一遍完整示范，再自己动手；纯读文档容易卡在「不知道从哪开始」。',
+    actions: ['选一个 20 分钟以内的入门视频，只看一遍', '关掉视频，凭记忆复述步骤，再对照补漏']
+  },
+  docs: {
+    name: '读文档 / 看书',
+    why: '你更习惯自己控制节奏；把内容拆成小段，每段配一个可检查的练习，比被动跟视频更稳。',
+    actions: ['把资料缩到 1 页，只留今天要用的 3 个概念', '每读完一段，写一句「这能解决什么问题」']
+  },
+  project: {
+    name: '直接做项目',
+    why: '你在任务里学得最快；先定一个能在 1–2 周内交付的小作品，再倒推要补的知识。',
+    actions: ['写下一个最小可交付物，不超过 1 页', '今天先做 30 分钟，允许做得粗糙']
+  },
+  practice: {
+    name: '找人练 / 被反馈',
+    why: '你需要外部反馈来校正；一个人闷头学容易把错误练熟，找一个人或一个社群定期对练。',
+    actions: ['约一个固定对练时间，先约 2 周', '每次只带 1 个问题去，拿到 1 条具体建议']
+  }
+};
+
+var BLOCK = {
+  time: {
+    name: '没时间',
+    why: '问题通常不是总时长不够，而是没有固定的最小启动动作；把门槛降到「再忙也能做」。',
+    actions: ['把任务缩到 10 分钟，固定在一个已有习惯之后', '只要求「打开并做 1 个最小步骤」，不要求做完']
+  },
+  stick: {
+    name: '难坚持',
+    why: '靠意志力撑不久；需要可见的进度和一次及时的完成感。',
+    actions: ['设一个 7 天小目标，每天只打勾，不加量', '第 7 天回看一次，只回答「哪一步最容易断」']
+  },
+  direction: {
+    name: '不知道先学什么',
+    why: '资料太多会让人一直停在选择里；先用一个最小任务反推，而不是继续收集。',
+    actions: ['列出 3 个候选，只保留能服务当前目标的那一个', '给自己 1 周试学，周末再决定要不要换']
+  },
+  apply: {
+    name: '学了不会用',
+    why: '输入多于输出；需要把「看懂」改成「做出来」，并接受第一版很粗糙。',
+    actions: ['每学一个概念，立刻做一个 10 分钟的小练习', '周末做一次不看资料的复述或小作品']
+  }
+};
+
+var REPORT_PREFIX = 'TP';
+
+/* ---------- 3. 状态与存储 ---------- */
+var state = {
+  view: 'intro',
+  step: 0,
+  answers: {},
+  checks: {},
+  startedAt: null,
+  finishedAt: null
+};
+
+var app = document.getElementById('app');
+var progressBar = document.getElementById('progressBar');
+var countEl = document.getElementById('count');
+var restartTop = document.getElementById('restartTop');
+var toastEl = document.getElementById('toast');
+var modal = document.getElementById('modal');
+var modalOk = document.getElementById('modalOk');
+var modalCancel = document.getElementById('modalCancel');
+var toastTimer = null;
+
+function esc(value) {
+  return String(value === undefined || value === null ? '' : value).replace(/[&<>"']/g, function (ch) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+  });
+}
+
+function hasValue(value) {
+  if (Array.isArray(value)) return value.length > 0;
+  return value !== undefined && value !== null && String(value).trim() !== '';
+}
+
+function hasAnyAnswer() {
+  return Object.keys(state.answers).some(function (key) { return hasValue(state.answers[key]); });
+}
+
+function save() {
+  var payload = {
+    version: 1,
+    view: state.view,
+    step: state.step,
+    answers: state.answers,
+    checks: state.checks,
+    startedAt: state.startedAt,
+    finishedAt: state.finishedAt,
+    savedAt: new Date().toISOString()
+  };
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  } catch (error) {
+    /* 隐私模式或空间不足：页面仍可继续，只是不保存 */
+  }
+}
+
+function load() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    var data = JSON.parse(raw);
+    if (!data || data.version !== 1) return false;
+    state.answers = data.answers && typeof data.answers === 'object' && !Array.isArray(data.answers) ? data.answers : {};
+    state.checks = data.checks && typeof data.checks === 'object' ? data.checks : {};
+    state.step = Math.max(0, parseInt(data.step, 10) || 0);
+    state.startedAt = typeof data.startedAt === 'string' ? data.startedAt : null;
+    state.finishedAt = typeof data.finishedAt === 'string' ? data.finishedAt : null;
+    state.view = ['intro', 'question', 'result'].indexOf(data.view) >= 0 ? data.view : 'intro';
+    sanitizeAnswers();
+    if (!hasAnyAnswer()) {
+      state.view = 'intro';
+      state.finishedAt = null;
+    }
+    if (state.view === 'question') {
+      var visible = visibleQuestions();
+      state.step = Math.min(state.step, Math.max(0, visible.length - 1));
+    }
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+function sanitizeAnswers() {
+  var clean = {};
+  QUESTIONS.forEach(function (q) {
+    var value = state.answers[q.id];
+    if (q.type === 'multi') {
+      if (Array.isArray(value)) {
+        var allowed = q.options.map(function (option) { return option.value; });
+        var kept = value.filter(function (item) {
+          return typeof item === 'string' && allowed.indexOf(item) >= 0;
+        });
+        if (q.max) kept = kept.slice(0, q.max);
+        if (kept.length) clean[q.id] = kept;
+      }
+    } else if (q.type === 'single') {
+      if (typeof value === 'string' && q.options.some(function (option) { return option.value === value; })) {
+        clean[q.id] = value;
+      }
+    } else if (q.type === 'text') {
+      if (typeof value === 'string' && value.trim()) clean[q.id] = value.slice(0, 300);
+    }
+  });
+  state.answers = clean;
+  if (state.answers.goal !== 'other') delete state.answers.goalOther;
+}
+
+function visibleQuestions() {
+  return QUESTIONS.filter(function (q) {
+    if (!q.showIf) return true;
+    var value = state.answers[q.showIf.id];
+    if (q.showIf.equals !== undefined) return value === q.showIf.equals;
+    if (q.showIf.includes !== undefined) return Array.isArray(value) && value.indexOf(q.showIf.includes) >= 0;
+    return true;
+  });
+}
+
+function formatDate(date) {
+  try {
+    return date.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' });
+  } catch (error) {
+    return date.getFullYear() + '/' + (date.getMonth() + 1) + '/' + date.getDate();
+  }
+}
+
+function answerKey(answers) {
+  return Object.keys(answers).sort().map(function (key) {
+    var value = answers[key];
+    if (Array.isArray(value)) value = value.slice().sort();
+    return key + '=' + (Array.isArray(value) ? value.join(',') : value);
+  }).join('|');
+}
+
+function reportId(answers) {
+  var text = answerKey(answers);
+  var hash = 2166136261;
+  for (var i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return REPORT_PREFIX + '-' + (hash >>> 0).toString(36).toUpperCase().slice(0, 4);
+}
+
+/* ---------- 4. 评分：只做排序，不做诊断 ---------- */
+function computeResult() {
+  var styleScores = { video: 10, docs: 10, project: 10, practice: 10 };
+  var blockScores = { time: 10, stick: 10, direction: 10, apply: 10 };
+  var styles = state.answers.style || [];
+  var blocks = state.answers.block || [];
+
+  styles.forEach(function (key) {
+    if (styleScores[key] !== undefined) styleScores[key] += 30;
+  });
+  blocks.forEach(function (key) {
+    if (blockScores[key] !== undefined) blockScores[key] += 30;
+  });
+
+  if (state.answers.level === 'advanced') {
+    styleScores.project += 5;
+    styleScores.practice += 4;
+  }
+  if (state.answers.level === 'zero') {
+    styleScores.video += 4;
+    styleScores.docs += 2;
+  }
+  if (state.answers.time === '2') {
+    blockScores.time += 8;
+    styleScores.video += 2;
+  }
+  if (state.answers.time === '8') {
+    styleScores.project += 3;
+  }
+
+  var styleKey = Object.keys(styleScores).sort(function (a, b) {
+    if (styleScores[b] !== styleScores[a]) return styleScores[b] - styleScores[a];
+    return Object.keys(styleScores).indexOf(a) - Object.keys(styleScores).indexOf(b);
+  })[0];
+  var blockKey = Object.keys(blockScores).sort(function (a, b) {
+    if (blockScores[b] !== blockScores[a]) return blockScores[b] - blockScores[a];
+    return Object.keys(blockScores).indexOf(a) - Object.keys(blockScores).indexOf(b);
+  })[0];
+
+  var style = STYLE[styleKey];
+  var block = BLOCK[blockKey];
+  var timeLabel = { '2': '2 小时以内', '4': '3–4 小时', '6': '5–6 小时', '8': '7 小时以上' }[state.answers.time] || '按实际时间';
+
+  return {
+    styleKey: styleKey,
+    blockKey: blockKey,
+    style: style,
+    block: block,
+    timeLabel: timeLabel,
+    headline: '先按「' + style.name + '」学，先解决「' + block.name + '」。',
+    summary: '这不是能力判断，只是一次排序：用你选的方式开始，先把最容易断的那一步处理掉。',
+    timeline: [
+      { week: '第 1 周', title: '定一个最小起点', desc: '只选 1 个主题、1 份主资料，做一次 20 分钟的小练习。' },
+      { week: '第 2 周', title: '跑通一次闭环', desc: '按「' + style.name + '」学一次，再做一次不看资料的小输出。' },
+      { week: '第 3 周', title: '加一点难度', desc: '把练习从「照着做」改成「自己排步骤」，记录卡点。' },
+      { week: '第 4 周', title: '复盘再决定', desc: '回看 4 周记录，只回答：哪种方式有效、哪个障碍还在。' }
+    ],
+    actions: [
+      '把本周目标缩成一句可检查的话，写在便签上。',
+      '今天先做 10 分钟，只完成第一个最小步骤。',
+      '第 7 天回看一次，删掉一个没用的动作。'
+    ]
+  };
+}
+
+/* ---------- 5. 渲染 ---------- */
+function render() {
+  if (state.view === 'intro') renderIntro();
+  else if (state.view === 'result') renderResult();
+  else renderQuestion();
+}
+
+function updateChrome() {
+  var visible = visibleQuestions();
+  if (state.view === 'intro') {
+    countEl.textContent = visible.length + ' 问';
+    progressBar.style.width = '0%';
+    restartTop.hidden = true;
+    return;
+  }
+  if (state.view === 'result') {
+    countEl.textContent = '报告';
+    progressBar.style.width = '100%';
+    restartTop.hidden = false;
+    return;
+  }
+  countEl.textContent = '0' + (state.step + 1) + ' / 0' + visible.length;
+  progressBar.style.width = Math.round(((state.step + 1) / visible.length) * 100) + '%';
+  restartTop.hidden = !hasAnyAnswer();
+}
+
+function renderIntro() {
+  var visible = visibleQuestions();
+  var resume = hasAnyAnswer();
+  var html = '';
+  html += '<section class="screen intro">';
+  html += '<div class="kicker">2 分钟 · 单文件问卷</div>';
+  html += '<h1>先搞清楚<em>怎么学</em>，<br>再决定学什么。</h1>';
+  html += '<p class="lede">这是一个可直接改的问卷模板：5 个核心问题，必要时多 1 个追问，生成一张学习方式建议。没有后端，答案只留在本机。</p>';
+  html += '<div class="chips"><span>' + visible.length + ' 个问题</span><span>约 2 分钟</span><span>自动保存</span><span>可打印</span></div>';
+  html += '<ul class="intro-points">';
+  html += '<li><b>01</b><span>先选目标和起点，不逼你填身份信息。</span></li>';
+  html += '<li><b>02</b><span>方式和障碍最多各选 2 项，结果只取最关键的。</span></li>';
+  html += '<li><b>03</b><span>填完得到 4 周节奏和 3 个今天能做的动作。</span></li>';
+  html += '</ul>';
+  html += '<div class="intro-actions">';
+  html += '<button class="btn pri" type="button" data-action="start">' + (resume ? '继续填写' : '开始填写') + ' <span aria-hidden="true">→</span></button>';
+  if (resume) html += '<button class="btn ghost" type="button" data-action="restart">重新开始</button>';
+  html += '</div>';
+  html += '<p class="save-note">答案只保存在当前浏览器；换设备不会同步。</p>';
+  html += '</section>';
+  app.innerHTML = html;
+  updateChrome();
+}
+
+function renderQuestion() {
+  var visible = visibleQuestions();
+  if (state.step >= visible.length) state.step = Math.max(0, visible.length - 1);
+  var q = visible[state.step];
+  var value = state.answers[q.id];
+  var html = '';
+  html += '<section class="screen">';
+  html += '<div class="q-head">';
+  html += '<div class="q-meta"><span class="section">' + esc(q.section) + '</span><span>0' + (state.step + 1) + ' / 0' + visible.length + '</span></div>';
+  html += '<h2 tabindex="-1">' + esc(q.title) + '</h2>';
+  if (q.help) html += '<p>' + esc(q.help) + '</p>';
+  html += '</div>';
+
+  if (q.type === 'text') {
+    html += '<div class="text-wrap"><label for="text-' + q.id + '">你的答案</label>';
+    html += '<input class="text-input" id="text-' + q.id + '" data-text="' + q.id + '" type="text" maxlength="300" placeholder="' + esc(q.placeholder || '写一句话') + '" value="' + esc(value || '') + '" autocomplete="off"></div>';
+  } else {
+    html += '<div class="options" role="group" aria-label="' + esc(q.title) + '">';
+    q.options.forEach(function (option, index) {
+      var selected = q.type === 'multi' ? Array.isArray(value) && value.indexOf(option.value) >= 0 : value === option.value;
+      var letter = String.fromCharCode(65 + index);
+      html += '<button class="option" type="button" data-option="' + q.id + '" data-value="' + option.value + '" aria-pressed="' + (selected ? 'true' : 'false') + '">';
+      html += '<span class="mark" aria-hidden="true">' + letter + '</span>';
+      html += '<span class="copy"><b>' + esc(option.label) + '</b>';
+      if (option.desc) html += '<small>' + esc(option.desc) + '</small>';
+      html += '</span><span class="tick" aria-hidden="true">✓</span></button>';
+    });
+    html += '</div>';
+    if (q.type === 'multi') html += '<p class="save-note">最多选 ' + q.max + ' 项 · 已选 ' + (Array.isArray(value) ? value.length : 0) + ' / ' + q.max + '</p>';
+  }
+
+  html += '<p class="error" id="error" role="alert"></p>';
+  html += '<div class="actions">';
+  html += '<button class="btn ghost back" type="button" data-action="back"' + (state.step === 0 ? ' disabled' : '') + '>上一题</button>';
+  html += '<button class="btn pri" type="button" data-action="next">' + (state.step === visible.length - 1 ? '生成建议' : '下一题') + ' <span aria-hidden="true">→</span></button>';
+  html += '</div>';
+  html += '<p class="q-save">已自动保存到本机</p>';
+  html += '</section>';
+  app.innerHTML = html;
+  updateChrome();
+  var heading = app.querySelector('h2');
+  if (heading) heading.focus({ preventScroll: true });
+  if (q.type === 'text') {
+    var input = app.querySelector('[data-text]');
+    if (input) {
+      input.addEventListener('input', function () {
+        state.answers[q.id] = input.value;
+        save();
+      });
+    }
+  }
+}
+
+function renderResult() {
+  var result = computeResult();
+  var now = state.finishedAt ? new Date(state.finishedAt) : new Date();
+  var html = '';
+  html += '<section class="screen">';
+  html += '<div class="report-head"><div><span class="kicker">学习方式建议</span><span class="count">基于自述 · 不替代专业评估</span></div>';
+  html += '<div class="report-id">No. ' + reportId(state.answers) + '<br>' + formatDate(now) + '</div></div>';
+  html += '<h1 class="report-title">' + esc(result.headline) + '</h1>';
+  html += '<p class="report-summary">' + esc(result.summary) + '</p>';
+  html += '<div class="metrics"><div><b>' + esc(result.timeLabel) + '</b><span>每周投入</span></div><div><b>4 周</b><span>先跑一轮</span></div><div><b>2 个</b><span>优先项</span></div></div>';
+
+  html += '<div class="focus-card"><div class="f-top"><span class="f-no">01 · 学习方式</span><span class="f-tag">优先</span></div>';
+  html += '<h3>' + esc(result.style.name) + '</h3><p class="why">' + esc(result.style.why) + '</p><ul>';
+  result.style.actions.forEach(function (action) { html += '<li>' + esc(action) + '</li>'; });
+  html += '</ul></div>';
+
+  html += '<div class="focus-card"><div class="f-top"><span class="f-no">02 · 先处理</span><span class="f-tag">障碍</span></div>';
+  html += '<h3>' + esc(result.block.name) + '</h3><p class="why">' + esc(result.block.why) + '</p><ul>';
+  result.block.actions.forEach(function (action) { html += '<li>' + esc(action) + '</li>'; });
+  html += '</ul></div>';
+
+  html += '<div class="timeline">';
+  result.timeline.forEach(function (row) {
+    html += '<div class="tl-row"><div class="tl-week">' + esc(row.week) + '</div><div class="tl-copy"><b>' + esc(row.title) + '</b><span>' + esc(row.desc) + '</span></div></div>';
+  });
+  html += '</div>';
+
+  html += '<ul class="action-list">';
+  result.actions.forEach(function (action, index) {
+    var checked = state.checks['a' + index] ? ' checked' : '';
+    html += '<li><label><input type="checkbox" data-check="a' + index + '"' + checked + '><span>' + esc(action) + '</span></label></li>';
+  });
+  html += '</ul>';
+
+  html += '<div class="report-actions">';
+  html += '<button class="btn pri" type="button" data-action="print">打印 / 存 PDF</button>';
+  html += '<button class="btn ghost" type="button" data-action="export">导出 JSON</button>';
+  html += '<button class="btn ghost" type="button" data-action="edit">修改答案</button>';
+  html += '<button class="btn text" type="button" data-action="restart">重新开始</button>';
+  html += '</div>';
+  html += '</section>';
+  app.innerHTML = html;
+  updateChrome();
+}
+
+/* ---------- 6. 动作 ---------- */
+function showToast(message) {
+  toastEl.textContent = message;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+}
+
+function start() {
+  state.view = 'question';
+  state.step = 0;
+  state.startedAt = state.startedAt || new Date().toISOString();
+  state.finishedAt = null;
+  save();
+  render();
+}
+
+function goBack() {
+  if (state.step > 0) {
+    state.step -= 1;
+    save();
+    render();
+  }
+}
+
+function validate(q) {
+  var value = state.answers[q.id];
+  if (q.type === 'multi') {
+    if (!Array.isArray(value) || !value.length) return '先选一项再继续。';
+    if (q.max && value.length > q.max) return '最多选 ' + q.max + ' 项，先取消一个再选。';
+    return '';
+  }
+  if (q.type === 'text') {
+    if (!hasValue(value)) return '先写一句再继续。';
+    if (String(value).trim().length < 2) return '再多写几个字，方便给出建议。';
+    return '';
+  }
+  return hasValue(value) ? '' : '先选一项再继续。';
+}
+
+function goNext() {
+  var visible = visibleQuestions();
+  var q = visible[state.step];
+  var message = validate(q);
+  var errorEl = document.getElementById('error');
+  if (message) {
+    if (errorEl) {
+      errorEl.textContent = message;
+      errorEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    return;
+  }
+  if (state.step >= visible.length - 1) {
+    state.view = 'result';
+    state.finishedAt = new Date().toISOString();
+    save();
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+  state.step += 1;
+  save();
+  render();
+  window.scrollTo(0, 0);
+}
+
+function toggleOption(id, value) {
+  var q = QUESTIONS.filter(function (item) { return item.id === id; })[0];
+  if (!q) return;
+  if (q.type === 'multi') {
+    var current = Array.isArray(state.answers[id]) ? state.answers[id].slice() : [];
+    var index = current.indexOf(value);
+    if (index >= 0) current.splice(index, 1);
+    else {
+      if (q.max && current.length >= q.max) {
+        showToast('最多选 ' + q.max + ' 项，先取消一个再选。');
+        return;
+      }
+      current.push(value);
+    }
+    state.answers[id] = current;
+  } else {
+    state.answers[id] = value;
+    if (id === 'goal' && value !== 'other') delete state.answers.goalOther;
+  }
+  save();
+  render();
+}
+
+function editAnswers() {
+  state.view = 'question';
+  state.step = 0;
+  state.finishedAt = null;
+  save();
+  render();
+  window.scrollTo(0, 0);
+  showToast('答案已保留，改完再生成一次。');
+}
+
+function exportJSON() {
+  var result = computeResult();
+  var data = {
+    reportId: reportId(state.answers),
+    finishedAt: state.finishedAt,
+    answers: state.answers,
+    result: {
+      style: result.style.name,
+      block: result.block.name,
+      time: result.timeLabel,
+      headline: result.headline
+    }
+  };
+  try {
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'questionnaire-result.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    showToast('JSON 已导出。');
+  } catch (error) {
+    showToast('当前浏览器不支持导出，可以改用打印。');
+  }
+}
+
+function openRestart() {
+  modal.hidden = false;
+  modalCancel.focus();
+}
+
+function closeRestart() {
+  modal.hidden = true;
+}
+
+function doRestart() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (error) {}
+  state = { view: 'intro', step: 0, answers: {}, checks: {}, startedAt: null, finishedAt: null };
+  closeRestart();
+  render();
+  window.scrollTo(0, 0);
+  showToast('已清空，可以重新开始。');
+}
+
+/* ---------- 7. 事件 ---------- */
+document.addEventListener('click', function (event) {
+  var option = event.target.closest('[data-option]');
+  if (option) {
+    toggleOption(option.getAttribute('data-option'), option.getAttribute('data-value'));
+    return;
+  }
+  var actionEl = event.target.closest('[data-action]');
+  if (!actionEl) return;
+  var action = actionEl.getAttribute('data-action');
+  if (action === 'start') start();
+  else if (action === 'back') goBack();
+  else if (action === 'next') goNext();
+  else if (action === 'print') window.print();
+  else if (action === 'export') exportJSON();
+  else if (action === 'edit') editAnswers();
+  else if (action === 'restart') openRestart();
+});
+
+app.addEventListener('change', function (event) {
+  var check = event.target.closest('[data-check]');
+  if (check) {
+    state.checks[check.getAttribute('data-check')] = check.checked;
+    save();
+  }
+});
+
+document.getElementById('restartTop').addEventListener('click', openRestart);
+modalCancel.addEventListener('click', closeRestart);
+modalOk.addEventListener('click', doRestart);
+modal.addEventListener('click', function (event) {
+  if (event.target === modal) closeRestart();
+});
+document.addEventListener('keydown', function (event) {
+  if (event.key === 'Escape' && !modal.hidden) closeRestart();
+});
+
+/* ---------- 8. 启动 ---------- */
+load();
+render();
+</script>
+</body>
+</html>

@@ -2,480 +2,454 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F6F7F9">
-<title>语文提分计划</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>问卷工坊 · Questionnaire Studio</title>
+<meta name="description" content="一个把问卷设计、单文件网页、评分和结果页做成完整工作流的 AI Agent skill。语文学习是仓库里的完整示例。">
 <style>
-/* 配色：蓝黑墨水 + 批改红笔，白纸底 */
-:root{--bg:#F6F7F9;--card:#FFF;--ink:#1B2230;--muted:#5F6672;--line:#E1E4E9;
-  --accent:#C23B3B;--accent-soft:#FAEAEA;--ok:#2F7A5A;--ok-soft:#E4F1EA;--gold:#8A6420;--gold-soft:#F6EEDC;--radius:10px;
-  --font-sans:'Noto Sans SC','PingFang SC',system-ui,'Microsoft YaHei',sans-serif;
-  --font-serif:'Noto Serif SC','Songti SC','STSong',Georgia,serif}
-[data-theme="blue"]{--accent:#2F5F9E;--accent-soft:#E6EEF8}
-[data-theme="mint"]{--accent:#2F7A5A;--accent-soft:#E3F0E9}
-[data-theme="plum"]{--accent:#7C4A78;--accent-soft:#F1E7F0}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{-webkit-font-smoothing:antialiased}
-body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.7 var(--font-sans);padding-bottom:calc(72px + env(safe-area-inset-bottom))}
-button,input,select,textarea{font-family:inherit}
-.serif{font-family:var(--font-serif)}
-.topbar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;max-width:560px;margin:0 auto}
-.brand{font-family:var(--font-serif);font-size:1.15rem;font-weight:700}
-.brand span{font-family:var(--font-sans);font-size:.8rem;font-weight:400;color:var(--muted);margin-left:8px}
-.linkbtn{border:1px solid var(--line);background:var(--card);color:var(--accent);padding:8px 14px;font-size:.85rem;font-weight:600;cursor:pointer;border-radius:8px;min-height:36px}
-main{max-width:560px;margin:0 auto;padding:16px 14px 28px}
-.page-content{min-width:0}
-.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:30;width:100%;max-width:560px;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-.tabbar button{position:relative;flex:1;background:none;border:0;padding:8px 0 7px;color:var(--muted);font-size:.78rem;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:52px}
-.tabbar button .ic{font-family:var(--font-serif);font-size:1.15rem;font-weight:700;line-height:1.4}
-.tabbar button.on{color:var(--accent);font-weight:700}
-.tabbar button.on:before{content:"";position:absolute;top:0;width:24px;height:2px;background:var(--accent)}
-.head{margin:2px 2px 14px}
-.h1{font-family:var(--font-serif);font-size:1.5rem;font-weight:700;line-height:1.4}
-.card{border-radius:var(--radius);padding:16px;margin-bottom:12px;background:var(--card);border:1px solid var(--line)}
-.card.tight{background:transparent;border:0;border-radius:0;padding:6px 2px 12px}
-.h2{font-family:var(--font-serif);font-size:1.05rem;font-weight:700;margin:0 0 10px}
-.h3{font-size:.95rem;font-weight:700;margin:0 0 6px}
-.muted{color:var(--muted);font-size:.88rem}
-.tiny{font-size:.8rem;color:var(--muted)}
-.row{display:flex;align-items:center;gap:10px}
-.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.wrap{display:flex;flex-wrap:wrap;gap:8px}
-.badge{display:inline-block;font-size:.76rem;padding:1px 8px;border-radius:5px;background:var(--accent-soft);color:var(--accent)}
-.badge.red{background:var(--accent);color:#fff}
-.badge.green{background:var(--ok-soft);color:var(--ok)}
-.badge.gold{background:var(--gold-soft);color:var(--gold)}
-.tile-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:var(--radius);padding:12px;min-height:80px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;cursor:pointer;color:var(--ink)}
-.tile-name{font-size:.92rem;font-weight:600;line-height:1.45}
-.tile-check{font-size:.82rem;color:var(--muted)}
-.tile-check.on{color:var(--ok);font-weight:700}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;font-size:.9rem;font-weight:600;cursor:pointer;border-radius:8px;min-height:40px}
-.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.ghost{background:transparent}
-.btn.sm{padding:6px 12px;font-size:.84rem;min-height:36px}
-.btn.block{width:100%;text-align:center;padding:11px}
-.chip{border:1px solid var(--line);background:var(--card);padding:6px 13px;font-size:.88rem;color:var(--muted);cursor:pointer;white-space:nowrap;border-radius:8px;min-height:36px}
-.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
-.scroll-x{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:3px;margin:0 -2px 10px}
-.scroll-x::-webkit-scrollbar{display:none}
-.bar{height:6px;background:var(--line);overflow:hidden;border-radius:3px}
-.bar>i{display:block;height:100%;background:var(--accent)}
-.bar.g>i{background:var(--ok)}
-.metric{text-align:center;flex:1}
-.metric b{display:block;font-family:var(--font-serif);font-size:1.6rem;line-height:1.3;color:var(--accent)}
-.metric b.g{color:var(--ok)}
-.metric span{font-size:.8rem;color:var(--muted)}
-.empty{color:var(--muted);font-size:.9rem;text-align:center;padding:24px 10px;border:1px dashed var(--line);border-radius:var(--radius)}
-.acc{border-bottom:1px solid var(--line)}
-.acc-head{padding:12px 2px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
-.acc-head .arrow{color:var(--muted);font-size:.8rem;transition:transform .2s}
-.acc.open .acc-head .arrow{transform:rotate(90deg)}
-.acc-body{padding:2px 2px 16px;display:none}
-.acc.open .acc-body{display:block}
-.formula{background:var(--accent-soft);color:var(--accent);padding:10px 12px;font-weight:700;margin:10px 0;font-size:.92rem;border-radius:8px}
-.steps{margin:6px 0 9px;padding-left:20px}
-.steps li{margin:4px 0}
-.quote{font-family:var(--font-serif);font-size:1.05rem;line-height:1.9;border-left:3px solid var(--accent);padding:4px 0 4px 12px}
-.article-wrap{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
-.article{font-size:1.04rem;line-height:2}
-.article:not(.expanded){max-height:310px;overflow:hidden}
-.para{margin:0 0 .45em}
-.pn{font-family:var(--font-sans);font-size:.82rem;color:var(--muted);margin-right:6px}
-.article u{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:5px}
-.fade{position:absolute;left:0;right:0;bottom:0;height:56px;pointer-events:none;border-radius:0 0 var(--radius) var(--radius);background:linear-gradient(rgba(255,255,255,0),#fff)}
-textarea,input,select{font-size:.95rem;color:var(--ink);border:1px solid var(--line);background:var(--card);padding:9px 11px;width:100%;outline:none;border-radius:8px}
-input[type=checkbox]{width:20px;height:20px;padding:0;flex:none;margin-top:3px;accent-color:var(--accent)}
-textarea:focus,input:focus,select:focus{border-color:var(--accent)}
-textarea{resize:vertical;min-height:80px;line-height:1.75}
-label.field{display:block;font-size:.82rem;color:var(--muted);margin:10px 0 5px}
-.point{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:.92rem;border-bottom:1px solid var(--line)}
-.answer{background:var(--accent-soft);border-left:3px solid var(--accent);padding:10px 12px;font-size:.9rem;line-height:1.8;margin-top:9px;white-space:pre-wrap;border-radius:0 8px 8px 0}
-a{color:var(--accent)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.sheet{position:fixed;inset:0;z-index:50;background:rgba(27,34,48,.35);display:none;align-items:flex-end;justify-content:center}
-.sheet.show{display:flex}
-.sheet-in{background:var(--card);width:100%;max-width:560px;border-radius:14px 14px 0 0;padding:20px 16px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
-.sheet h3{margin:0 0 12px;font-family:var(--font-serif);font-size:1.1rem}
-#toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:80;background:var(--ink);color:#fff;padding:9px 16px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;border-radius:8px}
-#toast.show{opacity:1}
-.statline{display:flex}
-.kv{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;padding:9px 0;border-bottom:1px solid var(--line)}
-.kv:last-child{border:0}
-.subtabs{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px}
-.subtabs button{flex:none;border:1px solid var(--line);background:var(--card);padding:6px 13px;font-size:.88rem;color:var(--muted);border-radius:8px;min-height:36px}
-.subtabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
-/* ---------- 玻璃观感：背景色团 + 半透明渐变，去掉逐卡片实时模糊 ----------
-   卡片用渐变和高光边模拟玻璃；只有弹层保留一层轻模糊。滚动和点击不再触发大面积重绘。 */
-html{background:var(--bg);touch-action:manipulation}
-body{background:none}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(260px 260px at 12% 6%,rgba(194,59,59,.30),transparent 70%),radial-gradient(300px 300px at 100% 24%,rgba(47,95,158,.28),transparent 70%),radial-gradient(280px 280px at 0% 60%,rgba(47,122,90,.24),transparent 70%),radial-gradient(320px 320px at 90% 92%,rgba(124,74,120,.26),transparent 70%),var(--bg)}
-.topbar,.tabbar{background:rgba(246,247,249,.92);border-color:rgba(27,34,48,.06);box-shadow:none}
-.card,.tile{position:relative;border:1px solid rgba(255,255,255,.55);
-  background:radial-gradient(120% 90% at 0% 0%,rgba(255,255,255,.82),rgba(255,255,255,0) 58%),linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.34));
-  box-shadow:0 4px 12px rgba(27,34,48,.08),inset 0 1px 1px rgba(255,255,255,.9)}
-.card.tight{background:none;box-shadow:none;border-color:transparent}
-.tile{overflow:hidden}
-.tile::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-  background:radial-gradient(circle 90px at var(--rx,50%) var(--ry,50%),rgba(255,255,255,.8),rgba(255,255,255,0) 72%);opacity:0;transition:opacity .2s}
-.tile:active::after{opacity:1;transition:opacity .05s}
-.btn,.chip,.subtabs button,.linkbtn{background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.5));border:1px solid rgba(255,255,255,.9);box-shadow:0 2px 6px rgba(27,34,48,.08),inset 0 1px 0 #fff}
-.btn.ghost{background:transparent;box-shadow:none}
-.btn.pri,.chip.on,.subtabs button.on{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0)),var(--accent);border-color:var(--accent);box-shadow:0 3px 8px rgba(27,34,48,.18),inset 0 1px 0 rgba(255,255,255,.45)}
-textarea,input,select{background:rgba(255,255,255,.72)}
-.article-wrap{background:rgba(255,255,255,.93)}
-.sheet-in{background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 1px 1px #fff}
-/* 省电模式：连弹层的模糊也关掉 */
-html.lite .sheet-in{-webkit-backdrop-filter:none;backdrop-filter:none}
-html.lite .card,html.lite .tile{background:rgba(255,255,255,.78)}
-html.lite .card.tight{background:none}
-
-/* ---------- 交互动效：只用 transform / opacity ---------- */
-.btn,.chip,.tile,.subtabs button,.linkbtn,.tabbar button,.acc-head{transition:transform .14s ease-out,background-color .18s,color .18s;-webkit-user-select:none;user-select:none}
-.btn:active,.chip:active,.tile:active,.subtabs button:active,.linkbtn:active{transform:scale(.96)}
-.acc-head:active{background:rgba(27,34,48,.04)}
-.tabbar button .ic{transition:transform .22s cubic-bezier(.2,.8,.3,1.3)}
-.tabbar button.on .ic{transform:translateY(-1px) scale(1.12)}
-@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.page-content.enter{animation:enter .22s ease-out both}
-@keyframes inA{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.in{animation:inA .22s ease-out both}
-.bar>i{transition:width .3s ease;transform-origin:left}
-@keyframes fill{from{transform:scaleX(0)}to{transform:none}}
-.page-content.enter .bar>i{animation:fill .5s ease-out both}
-#toast{transform:translate(-50%,10px);transition:opacity .2s,transform .2s}
-#toast.show{transform:translate(-50%,0)}
-@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
-.sheet.show .sheet-in{animation:sheetUp .25s ease-out both}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{
+  --bg:#F6F7F9;
+  --paper:#FFFFFF;
+  --ink:#1B2230;
+  --muted:#626A78;
+  --faint:#8B929E;
+  --accent:#C23B3B;
+  --accent-deep:#9E2B2B;
+  --accent-soft:#F7E8E6;
+  --line:#E2E5EA;
+  --soft:#EFF1F4;
+  --green:#2F6B4F;
+  --serif:"Noto Serif SC","Songti SC","STSong",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  --shadow:0 18px 50px rgba(27,34,48,.08);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+button{font:inherit}
+::selection{background:var(--accent-soft);color:var(--accent-deep)}
+.page{max-width:1120px;margin:0 auto;padding:0 24px 48px}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  min-height:74px;border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.seal{
+  width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;
+  border:1.5px solid var(--accent);border-radius:50%;
+  color:var(--accent);font-family:var(--serif);font-size:1.05rem;font-weight:700;
+  transform:rotate(-8deg);
+}
+.brand-text{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.brand-text b{font-family:var(--serif);font-size:1rem;letter-spacing:.02em}
+.brand-text span{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;color:var(--faint);text-transform:uppercase;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:22px;font-size:.8rem;color:var(--muted)}
+.nav a{transition:color .18s ease}
+.nav a:hover{color:var(--accent)}
+.nav .nav-skill{color:var(--ink);font-weight:600}
+.hero{
+  display:grid;grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr);
+  gap:56px;align-items:center;padding:70px 0 58px;
+}
+.kicker{
+  display:flex;align-items:center;gap:9px;
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;
+  color:var(--accent);text-transform:uppercase;
+}
+.kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block}
+.hero h1{
+  margin:20px 0 0;
+  font-family:var(--serif);
+  font-weight:700;
+  font-size:clamp(2.1rem,4.2vw,3.35rem);
+  line-height:1.13;
+  letter-spacing:-.045em;
+}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.lede{max-width:33em;margin:20px 0 0;color:var(--muted);font-size:1.02rem;line-height:1.9}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:46px;padding:0 20px;border-radius:9px;border:1px solid transparent;
+  font-size:.86rem;font-weight:600;letter-spacing:.01em;
+  transition:transform .18s ease,background .18s ease,border-color .18s ease;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn-pri{background:var(--accent);color:#fff}
+.btn-pri:hover{background:var(--accent-deep)}
+.btn-ghost{background:transparent;border-color:#CBD0D8;color:var(--ink)}
+.btn-ghost:hover{border-color:var(--ink);background:rgba(255,255,255,.55)}
+.hero-note{margin:16px 0 0;color:var(--faint);font-size:.76rem}
+.hero-art{position:relative;padding:12px 0 12px 8px}
+.hero-art:before{
+  content:"";position:absolute;inset:0 18px 0 0;
+  background:radial-gradient(circle at 70% 30%,rgba(194,59,59,.10),transparent 56%);
+  pointer-events:none;
+}
+.mock{
+  position:relative;z-index:1;background:var(--paper);border:1px solid var(--line);
+  border-radius:16px;box-shadow:var(--shadow);padding:22px 22px 18px;
+  transform:rotate(1.2deg);
+}
+.mock-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.mock-bar span:first-child{font-family:var(--mono);font-size:.61rem;letter-spacing:.07em;color:var(--faint)}
+.mock-stamp{
+  width:50px;height:50px;border:1.5px dashed var(--accent);border-radius:50%;
+  display:grid;place-items:center;color:var(--accent);font-family:var(--serif);
+  font-size:.67rem;font-weight:700;transform:rotate(9deg);flex:0 0 50px;
+}
+.mock-title{
+  margin:19px 0 16px;font-family:var(--serif);font-weight:700;
+  font-size:clamp(1.5rem,2.6vw,1.95rem);line-height:1.35;letter-spacing:-.03em;
+}
+.mock-title em{font-style:normal;color:var(--accent)}
+.mock-meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 17px;color:var(--muted);font-size:.7rem}
+.mock-meta span{background:var(--soft);border-radius:6px;padding:5px 9px}
+.mock-card{background:#FAFAFB;border:1px solid var(--line);border-radius:10px;padding:12px 13px;margin-top:9px}
+.mock-card small{display:block;font-family:var(--mono);font-size:.59rem;letter-spacing:.08em;color:var(--accent);margin-bottom:4px}
+.mock-card b{display:block;font-family:var(--serif);font-size:1.02rem}
+.mock-card span{display:block;color:var(--muted);font-size:.72rem;line-height:1.6;margin-top:2px}
+.mock-card.quiet{background:#FFF8F7;border-color:#EDD9D6}
+.mock-note{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  border-top:1px solid var(--line);margin-top:16px;padding-top:12px;
+  color:var(--accent);font-family:var(--serif);font-size:.78rem;
+}
+.mock-note span{font-family:var(--mono);font-size:.56rem;letter-spacing:.1em;color:var(--faint)}
+.strip{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.strip div{padding:22px 0;text-align:center;border-right:1px solid var(--line)}
+.strip div:last-child{border-right:0}
+.strip b{display:block;font-family:var(--serif);font-size:1.5rem;line-height:1.2}
+.strip span{display:block;color:var(--faint);font-size:.68rem;letter-spacing:.04em;margin-top:2px}
+.section{padding:58px 0;border-bottom:1px solid var(--line)}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:28px}
+.section-head .idx{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;color:var(--accent);white-space:nowrap}
+.section-head h2{margin:0;font-family:var(--serif);font-size:clamp(1.6rem,3vw,2.15rem);line-height:1.3;letter-spacing:-.03em}
+.section-head h2 em{font-style:normal;color:var(--accent)}
+.section-sub{margin:-16px 0 28px;color:var(--muted);font-size:.9rem;max-width:42em}
+.principle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.principle{
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;
+  padding:20px 18px 18px;min-height:170px;
+}
+.principle .num{font-family:var(--mono);font-size:.6rem;color:var(--accent);letter-spacing:.08em}
+.principle b{display:block;font-family:var(--serif);font-size:1.06rem;margin:10px 0 6px}
+.principle p{margin:0;color:var(--muted);font-size:.78rem;line-height:1.8}
+.example-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:42px;align-items:center}
+.example-copy h3{margin:0 0 10px;font-family:var(--serif);font-size:1.35rem;line-height:1.4}
+.example-copy p{margin:0 0 14px;color:var(--muted);font-size:.86rem;line-height:1.9}
+.example-copy ul{margin:0 0 22px;padding:0;list-style:none;color:var(--muted);font-size:.8rem}
+.example-copy li{position:relative;padding-left:16px;margin:6px 0}
+.example-copy li:before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.example-links{display:flex;flex-wrap:wrap;gap:10px}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.shot{
+  display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  background:var(--paper);box-shadow:0 10px 30px rgba(27,34,48,.06);
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.shot:hover{transform:translateY(-3px);box-shadow:0 16px 38px rgba(27,34,48,.1)}
+.shot img{width:100%;height:auto}
+.shot-cap{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-top:1px solid var(--line);font-size:.64rem;color:var(--muted)}
+.shot-cap b{font-weight:600;color:var(--ink)}
+.shot-cap span{color:var(--accent);font-family:var(--mono);font-size:.58rem}
+.workflow{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.step{padding:22px 16px 24px;border-right:1px solid var(--line)}
+.step:last-child{border-right:0}
+.step .n{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;color:var(--accent)}
+.step b{display:block;font-family:var(--serif);font-size:.98rem;margin:8px 0 6px;line-height:1.45}
+.step p{margin:0;color:var(--muted);font-size:.72rem;line-height:1.75}
+.install{
+  display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:34px;
+  align-items:center;padding:52px 0;border-bottom:1px solid var(--line);
+}
+.install h2{margin:0 0 10px;font-family:var(--serif);font-size:clamp(1.45rem,2.5vw,1.95rem);line-height:1.35}
+.install p{margin:0;color:var(--muted);font-size:.84rem;line-height:1.85}
+.install p + p{margin-top:8px;color:var(--faint);font-size:.72rem}
+.code{
+  background:#1E2530;color:#E9ECF1;border-radius:11px;padding:18px 18px;
+  overflow:auto;font-family:var(--mono);font-size:.69rem;line-height:1.9;
+  box-shadow:0 12px 30px rgba(27,34,48,.1);
+}
+.code .c{color:#929CAB}
+.code .a{color:#F0B0A8}
+.repo-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.tree{
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;
+  padding:18px;font-family:var(--mono);font-size:.7rem;line-height:2;color:var(--muted);
+  overflow:auto;white-space:pre;
+}
+.tree b{color:var(--ink);font-weight:600}
+.tree .file{color:var(--accent)}
+.repo-notes{font-size:.82rem;color:var(--muted)}
+.repo-notes p{margin:0 0 12px}
+.repo-notes p b{color:var(--ink);font-weight:600}
+.boundary{
+  padding:40px 0 44px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:30px;
+}
+.boundary blockquote{
+  margin:0;font-family:var(--serif);font-size:clamp(1.2rem,2.4vw,1.65rem);
+  line-height:1.55;letter-spacing:-.02em;
+}
+.boundary blockquote em{font-style:normal;color:var(--accent)}
+.boundary span{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;color:var(--faint);white-space:nowrap}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 0 0;color:var(--faint);font-size:.68rem}
+.foot a{color:var(--muted)}
+.foot a:hover{color:var(--accent)}
+.foot .foot-links{display:flex;gap:18px}
+@media (max-width:860px){
+  .page{padding:0 18px 36px}
+  .topbar{min-height:66px}
+  .nav{gap:14px;font-size:.74rem}
+  .nav .nav-hide{display:none}
+  .hero{grid-template-columns:1fr;gap:32px;padding:44px 0 36px}
+  .hero h1{font-size:clamp(2.05rem,8.6vw,3.1rem)}
+  .lede{font-size:.94rem}
+  .hero-art{padding:4px 0 0;max-width:520px;margin:0 auto;width:100%}
+  .mock{transform:none}
+  .strip b{font-size:1.3rem}
+  .section{padding:42px 0}
+  .section-head{display:block;margin-bottom:22px}
+  .section-head .idx{display:block;margin-bottom:8px}
+  .section-sub{margin:-12px 0 22px}
+  .principle-grid{grid-template-columns:1fr;gap:9px}
+  .principle{min-height:0;padding:17px 16px}
+  .example-grid{grid-template-columns:1fr;gap:24px}
+  .shots{max-width:520px;margin:0 auto;width:100%}
+  .workflow{grid-template-columns:1fr;border-bottom:0}
+  .step{border-right:0;border-bottom:1px solid var(--line);padding:16px 4px}
+  .step:last-child{border-bottom:0}
+  .install{grid-template-columns:1fr;gap:18px;padding:40px 0}
+  .repo-grid{grid-template-columns:1fr;gap:16px}
+  .boundary{display:block;padding:32px 0}
+  .boundary span{display:block;margin-top:12px}
+  .foot{display:block;line-height:2}
+  .foot .foot-links{margin-top:6px;flex-wrap:wrap;gap:14px}
+}
+@media (max-width:390px){
+  .page{padding-left:14px;padding-right:14px}
+  .brand-text span{font-size:.55rem}
+  .nav{gap:11px}
+  .mock{padding:18px 15px 15px}
+  .mock-title{font-size:1.42rem}
+  .mock-card{padding:10px 11px}
+  .strip span{font-size:.6rem}
+  .shot-cap{padding:7px 8px;font-size:.58rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important}
+  .btn,.shot{transition:none}
+  .btn:hover,.shot:hover{transform:none}
+}
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">语文提分计划<span>河北 初三</span></div>
-  <button class="linkbtn" data-act="score">＋ 记分</button>
-</header>
-<main id="app"></main>
-<nav class="tabbar" id="tabbar"></nav>
-<div class="sheet" id="sheet"><div class="sheet-in" id="sheetIn"></div></div>
-<div id="toast"></div>
+<div class="page">
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="问卷工坊首页">
+      <span class="seal" aria-hidden="true">问</span>
+      <span class="brand-text">
+        <b>问卷工坊</b>
+        <span>Questionnaire Studio</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a class="nav-hide" href="examples/yuwen-study/questionnaire.html">示例</a>
+      <a class="nav-skill" href="https://github.com/Tommy639/yuwen-study/blob/main/SKILL.md" target="_blank" rel="noopener">SKILL.md</a>
+      <a class="nav-hide" href="https://github.com/Tommy639/yuwen-study" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </header>
 
-<script type="application/json" id="DATA_READING">{"templates":[{"id":"t1","name":"概括文章内容／情节","trigger":"请概括文章主要内容／情节／故事；文章围绕某物写了哪几件事","formula":"谁 + 在什么情况下 + 做了什么 + 结果怎样（起因→经过→结果）","steps":["通读全文，圈出时间、地点、人物以及表示事件变化的词句。","按“起因—经过—结果”划分层次，每层提炼一个短句。","合并同类信息，用“谁+怎么做+结果”连成一句通顺的话。","检查是否遗漏关键转折或人物心理变化，并核对字数要求。"],"example":"文章写“我”八百米测试不及格后，每天放学独自跑圈坚持训练，最终测试及格，懂得了要战胜自己。","tip":"只复述细节不写结果，或丢掉人物的心理变化；不要把环境描写当作主要内容来概括。"},{"id":"t2","name":"标题的含义与作用","trigger":"标题有什么含义／作用／好处；为什么以此为题","formula":"含义=表层义（文中实指）+深层义（象征／主旨）；作用=线索+悬念+点明对象+揭示主旨","steps":["找出标题中的关键词，先解释它在文中具体指什么。","联系主旨，思考它是否象征某种情感、品质或道理。","从结构入手，判断是否贯穿全文作线索、是否设置悬念。","从内容入手，答出点明写作对象、揭示或升华主旨的作用。"],"example":"“奶奶的针线笸箩”表面指装针线的旧柳条筐，深层指奶奶缝进针脚里的牵挂；它是全文线索，串起补衣情节，揭示含蓄的祖孙情。","tip":"只解释字面意思，不答线索、悬念、主旨等作用；或只答作用却不结合标题关键词具体分析。"},{"id":"t3","name":"词语的含义与表达效果","trigger":"某个词有什么含义／表达效果；某词能否删去或替换","formula":"本义 + 语境义 + 表达效果（写出了……特点／人物……心理／作者……情感）","steps":["先解释词语的本义，再放回句子中说出它在这里的具体意思。","判断它是动作、神态还是修饰性词语，抓住它写出的人或物的特点。","进一步分析它透露的人物心理或作者情感。","若问能否删换，要比较删换前后的差异，最后说“所以不能删（换）”。"],"example":"“藏”本义是躲起来，文中指奶奶被我撞见时急忙把针线收进笸箩，写出她怕我担心的心理，表现她不善言辞的爱。","tip":"只解释词义不结合句子，或只说“生动形象”却不写具体写出了什么；务必答出人物心理和情感。"},{"id":"t4","name":"句子赏析（修辞／描写／用词）","trigger":"赏析文中画线句；从修辞／描写／用词角度品味句子","formula":"手法（修辞／描写／用词）+结合句子具体分析+表达效果（写出……形象／表达……情感／突出……主旨）","steps":["先判定角度：比喻、拟人等修辞，动作、神态等描写，或某个富有表现力的词。","摘出句中关键词，说明它具体写出了什么内容。","答出表达效果：突出事物特点、刻画人物心理或形象。","最后点出句子承载的情感或它与主旨、上下文的关系。"],"example":"这句话用比喻，把青筋比作老树根，写出奶奶手的老迈干瘦；“却”字对比出她穿针的稳当，表现她的辛劳与疼爱。","tip":"只点手法不分析内容，或脱离文本套用“生动形象”；有描写要写明“动作／神态”等具体角度。"},{"id":"t5","name":"人物形象分析","trigger":"概括某人的形象／性格特点；某人是个怎样的人","formula":"性格特点词 + 依据（事件／描写）+ 简要分析；特点按“主要→次要”排列","steps":["通读全文，找出与人物相关的事件和直接评价句。","圈画外貌、语言、动作、神态、心理描写，提取关键词。","由细节推断性格，用准确词语概括，如慈爱、坚强、含蓄、执着。","每个特点后面紧跟一个不同事件作依据，分点作答。"],"example":"奶奶慈爱、勤劳又含蓄：她答应连夜补衣，可见疼爱孙辈；慢慢择菜、试三次才穿针，可见朴实细心；藏起针线，可见不善张扬。","tip":"只贴标签不举事例，或用一个细节反复支撑多个特点；最好用两三个不同事件分别支撑。"},{"id":"t6","name":"环境描写的作用","trigger":"文中环境描写有什么作用；开头写景有什么用意","formula":"环境特点 + 交代背景／渲染气氛 + 烘托心情／推动情节 + 暗示或突出主旨","steps":["概括景物特点，如寒冷、萧瑟、明媚、安静。","答出交代了时间、地点、季节或时代背景。","答出渲染的气氛和对人物心情的烘托作用。","看它与下文的关系：是否为情节作铺垫、推动发展，或以景衬情突出主旨。"],"example":"开头写落雪、寒风钻进破袖口，交代寒冬背景，渲染冷清气氛，写出“我”的窘迫，为奶奶缝补作铺垫，并以冷衬暖。","tip":"只答“渲染气氛”却不写具体是怎样的气氛，漏掉“为下文铺垫”；社会环境描写要点明时代背景。"},{"id":"t7","name":"段落／句段的作用（结构与内容）","trigger":"某段（句）在结构和内容上有什么作用；结尾段有什么作用","formula":"结构上：总领全文／承上启下／照应前文／引出下文／设置悬念；内容上：写了……+表达……情感／点明、升华主旨","steps":["先看清题干问的是结构、内容还是两方面，一般要两方面都答。","结构上看位置：开头多为总领、设悬念；中间多为承上启下；结尾多为照应、收束。","内容上概括这段写了什么事、什么景，表达了什么情感。","若位于结尾，补上点明主旨、升华主题、留白引人深思等作用。"],"example":"末段写“我”想起那片操场，结构上照应开头的不及格与起跑线，收束全文；内容上点明“突破是战胜自己”的主旨，升华主题。","tip":"只答内容不答结构（或相反）是最常见的丢分点；题干问“作用”务必分“结构上”“内容上”两层写。"},{"id":"t8","name":"描写方法及其作用","trigger":"运用了什么描写方法？有什么作用；从人物描写角度赏析","formula":"判定方法（外貌／语言／动作／神态／心理／细节）+抓关键词分析+写出人物特点或心情+表达情感","steps":["判定描写方法：外貌、语言、动作、神态、心理，或环境、细节描写。","引用句中的关键词，说明它描摹出怎样的状态或动作过程。","答出它表现出的人物性格、心情或处境。","最后点出它对表达情感、突出主旨或推动情节的作用。"],"example":"“咬牙”“摆臂”“冲过”是动作描写，写出我最后一百米拼尽全力的样子；精确到秒的成绩增强真实感，表现突破后的自豪。","tip":"把“细节描写”与“动作描写”混说却不给依据；一定要引用原文关键词，不能笼统说“写得很生动”。"},{"id":"t9","name":"表现手法（对比、衬托、铺垫、伏笔、象征、欲扬先抑等）","trigger":"运用了什么表现手法？有什么作用；这样写有什么好处","formula":"指出手法 + 结合文本说明如何运用 + 突出……特点／表达……情感／为下文铺垫","steps":["通读上下文，辨认手法：对比、衬托、铺垫、伏笔、象征、欲扬先抑、借物抒情等。","摘录体现手法的语句，具体说明“谁和谁对比”“用什么衬托什么”。","答出效果：突出对象特征、强化情感、使情节合理。","联系全文，指出它对推动情节或揭示主旨的作用。"],"example":"写清洁工一下一下扫落叶，用衬托：他的执着反衬“我”跑两圈就停下，落叶扫了又落暗示挫折反复，为下文坚持跑圈铺垫。","tip":"只答手法名称不结合文本；衬托有主次之分，对比双方不分主次，两者不要混答。"},{"id":"t10","name":"情感与主旨概括","trigger":"文章表达了怎样的思想感情／主旨；作者想告诉我们什么","formula":"通过……（事件），表现／赞美……，表达作者……的情感，揭示……的道理","steps":["先用一句话概括全文主要事件。","看文中议论抒情句和标题，提取情感词，如感激、怀念、赞美、反思。","思考事件背后赞美或批评了什么品质、现象。","用“通过……表达……揭示……”的句式组织成完整答案。"],"example":"文章通过陈老师指导“我”写真事、重拾信心的往事，赞美润物无声的师恩，表达“我”的感激，也说明作文要写真情实感。","tip":"只概括事件不提炼情感，或把主旨拔高到与文本无关；要紧扣文中人事，用规范句式作答。"},{"id":"t11","name":"启示感悟／联系生活谈理解","trigger":"谈谈你对某句话的理解；结合生活实际谈启示、感悟","formula":"理解句意（表层+深层）+结合文中人事分析+联系自身生活实例+得出结论（今后怎么做）","steps":["先解释句子的表层意思，再说出它隐含的道理。","回到原文，用文中人物的具体经历印证这句话。","联系自己的生活举一个真实例子，要与观点一致。","结尾回扣观点，写出获得的启示或今后的做法。"],"example":"这句话说突破是战胜想放弃的自己。文中的我从不及格跑到及格赢的是自己；我练字想放弃时坚持每日一张，也终于进步。可见不放弃就能跨过终点线。","tip":"只喊口号不联系文本，或只叙生活实例不扣观点；“联系生活”要举具体一例，结尾必须回扣观点。"},{"id":"t12","name":"文言文翻译＋古诗词鉴赏","trigger":"翻译文言句子；赏析诗句的含义、手法和情感","formula":"文言五字诀：留（保留名号地名）、删（删无义虚词）、补（补省略成分）、换（换古今异义）、调（调倒装语序）；诗歌三步：解诗意→明手法→悟情感","steps":["文言：圈出关键词（实词、虚词、词类活用、特殊句式），按“留删补换调”逐字落实。","文言：补出省略的主语、宾语，调整倒装语序，再连成通顺的现代汉语并核对关键词。","诗歌：第一步看标题、注释和意象，用自己的话描述诗句画面。","诗歌：第二步判定手法并分析，第三步抓关键词和尾联答出情感，按“手法+画面+情感”写全。"],"example":"“随风潜入夜，润物细无声”意为春雨夜里悄悄落下、无声滋润万物；诗人以拟人写雨之有情，表达赞美与欣喜。","tip":"文言漏译关键词、不补省略成分；诗歌只翻译诗句不答手法和情感。务必按“手法+分析+情感”三步写全。"}],"articles":[{"id":"a1","title":"奶奶的针线笸箩","level":"基础","words":725,"text":"初三那年冬天来得急，十一月底就落了雪。我的校服袖口磨出一道裂口，早晨出门时冷风顺着口子往里钻。我站在门口犹豫，奶奶正蹲在小院里择白菜，枯瘦的手指把菜叶一片片掰开，堆成小小的绿山。\n“奶奶，袖子破了。”我小声说。她抬起头，老花镜滑到鼻尖，眯着眼看了好一会儿，才把白菜往盆里一放：“放那儿吧，晚上给你缝。”声音轻得像落雪。\n吃过晚饭，我把台灯搬到炕头。奶奶戴上老花镜，从炕柜里捧出那个针线笸箩。笸箩是柳条编的，边沿磨得发亮，里面码着五颜六色的线轴、几枚别针和一个黄铜顶针。她把校服铺在膝上，捏起针，对准裂口，手指在布下顶了一下——顶针轻轻一送，针尖就从另一面冒了出来。她的手背上青筋像老树根，可穿针引线时却稳得出奇。\n我趴在桌边写作业，屋里只有笔尖的沙沙声和线穿过布的细微声响。奶奶忽然咳了两声，我抬头，看见她把线头含在唇边抿湿，又眯眼对着灯穿针，试了三次才穿过去。我说：“奶奶，我来吧。”她摇头：“你手粗，别扎着。”灯光把她花白的头发染成暖黄色，她低着头，嘴角微微抿着，像在绣一件了不得的宝贝。\n半夜我起来喝水，看见炕头还亮着一小团光。奶奶已经缝好了袖口，正把校服翻过来，在裂口处又细细补了一层。她抬头看见我，忙把针线藏进笸箩，笑着说：“睡去，明早穿。”我摸那袖口，针脚密密匝匝，摸上去竟比别处还厚实。\n第二天上学，同桌指着我的袖子问：“新买的？”我摇头，说：“奶奶补的。”他凑近看了半天，啧了一声：“这比买的还结实。”我忽然明白，奶奶补的不只是衣裳。后来那件校服我穿到毕业，袖口一直没再破。\n如今奶奶眼神更差了，可每次我回家，她总要摸摸我的衣角，问有没有哪里开了线。我总笑着说不破。其实我知道，她缝进布里的，是舍不得说出口的牵挂，一针一线，都落在我不经意的地方。","theme":"亲情","questions":[{"id":"a1q1","type":"句子赏析","score":3,"question":"请赏析文中画线句：“她的手背上青筋像老树根，可穿针引线时却稳得出奇。”","answer":"运用比喻的修辞，把奶奶手背上的青筋比作老树根，生动写出她手的老迈干瘦；一个“却”字形成对比，突出她穿针引线时的沉稳灵巧。这一细节既表现奶奶一生辛劳，也写出她为“我”缝衣的用心，饱含对孙辈的疼爱。","points":["答出比喻手法，并分析“老树根”写出手的老迈干瘦，得1分","答出“却”字对比突出穿针引线稳当灵巧，得1分","答出表现奶奶辛劳与对孙辈的疼爱，得1分"],"templateId":"t4"},{"id":"a1q2","type":"词语的含义与表达效果","score":3,"question":"结合语境，说说第⑤段中“藏”字的表达效果。","answer":"“藏”是动作描写，指“我”半夜撞见时奶奶匆忙把针线收进笸箩。它写出奶奶怕被发现、不愿让孩子心疼的小心与慌乱，看似轻描淡写，实则含蓄地表现出祖辈不善言辞却深沉的爱，也流露出“我”事后的感动。","points":["答出“藏”写出奶奶匆忙收起针线的动作，得1分","答出表现她怕“我”发现、不愿孩子担心的心理，得1分","答出体现祖辈含蓄深沉的爱或“我”的感动，得1分"],"templateId":"t3"},{"id":"a1q3","type":"人物形象分析","score":4,"question":"结合文章内容，概括奶奶这一人物形象。","answer":"奶奶是一位慈爱、勤劳、细心又含蓄内敛的老人。她听“我”说袖子破了便答应晚上缝，可见疼爱孙辈；蹲在院里慢慢择白菜、戴着老花镜试三次才穿针，可见勤劳朴实、认真细致；深夜补两层袖口又把针线藏起，可见她不愿张扬、只求孩子安好的深情。","points":["答出“慈爱、疼爱孙辈”并结合答应补衣，得1分","答出“勤劳朴实”并结合择白菜，得1分","答出“细心、认真”并结合试三次穿针或补两层，得1分","答出“含蓄内敛”并结合藏针线、笑着说，得1分"],"templateId":"t5"},{"id":"a1q4","type":"环境描写的作用","score":3,"question":"文章开头写“十一月底就落了雪”“冷风顺着口子往里钻”，有什么作用？","answer":"这是环境描写，交代寒冬落雪、寒风钻袖的时令，渲染清冷的气氛；写出校服破旧让“我”感到的寒冷与窘迫，为下文奶奶连夜缝补袖口作铺垫；同时以天气之冷反衬奶奶带来的温暖，突出祖孙亲情这一主旨。","points":["答出交代寒冬时令、渲染清冷气氛，得1分","答出写出“我”的寒冷与窘迫，得1分","答出为下文缝补作铺垫或以冷衬暖、突出主旨，得1分"],"templateId":"t6"},{"id":"a1q5","type":"标题的含义与作用","score":4,"question":"标题“奶奶的针线笸箩”有什么含义和作用？","answer":"表层指奶奶那个装针线、边沿磨得发亮的旧柳条笸箩；深层指她用针脚缝进衣里的牵挂与疼爱，是亲情的载体。标题点明写作对象，作为线索串起补衣的情节，又设下悬念吸引读者，揭示了祖辈含蓄深沉的爱这一主旨。","points":["答出表层含义：装针线的旧柳条笸箩，得1分","答出深层含义：牵挂与疼爱的载体，得1分","答出作为线索串起全文情节，得1分","答出点明对象、设置悬念或揭示主旨，得1分"],"templateId":"t2"}]},{"id":"a2","title":"那条跑道","level":"基础","words":697,"text":"体育模拟考那天，天灰得像没洗干净的玻璃。我站在八百米起跑线上，鞋带系了三遍，手心还是出汗。上一周测试，我跑到最后一圈时腿一软，趴在跑道上，成绩单上写着“不及格”三个红字。\n“再试一次。”体育老师把秒表塞到我手里，“你自己计时，别管别人。”他看出了我的退缩，又说：“怕输的人，连起跑都慢半拍。”\n那天放学后，我第一次一个人留在操场跑圈。第一圈还好，第二圈喉咙像塞了棉花，第三圈腿开始发抖。我扶着栏杆停下，风把梧桐叶卷到脚边。远处一位清洁工在扫落叶，一下，一下，扫得很慢，却从不停。我忽然觉得那条跑道像极了我的日子——绕了一圈又回到原点。\n我把那张不及格的成绩单折成小方块，塞进铅笔盒最底层。每天放学后，我在操场跑三圈，再默写一道物理题。同桌问我：“这么拼，图什么？”我说：“图一个‘及格’。”说完自己也笑了——原来目标可以这么小，小到伸手就够得着。\n第二个月，我给自己加到五圈。有一次下雨，我打着伞跑到一半，干脆把伞交给门卫，淋着雨跑完。雨水顺着头发往下淌，心里却亮堂堂的。那一刻我发现，让我害怕的从来不是八百米，而是那个一遇挫折就想停下的自己。\n正式测试那天，我又站在了同一条起跑线上。发令枪响，我按老师教的节奏跑：步子稳，呼吸匀，目光盯着前面的白线。最后一百米，肺像要炸开，耳边是同学的喊声。我想起那些独自跑圈的日子，咬牙摆臂，冲过终点时，秒表定格在三分四十二秒——及格线是三分四十五秒。\n我没有拿到优秀，却第一次明白：所谓突破，不是把对手甩在身后，而是把昨天那个想放弃的自己，轻轻推过终点线。后来遇到更难的事，我总会想起那片操场——梧桐叶落了又扫、扫了又落的操场。失败不可怕，可怕的是趴下后不肯站起来。","theme":"成长","questions":[{"id":"a2q1","type":"表现手法","score":4,"question":"第③段写清洁工扫落叶，运用了什么表现手法？有什么作用？","answer":"运用衬托（对比）的手法。清洁工一下一下、缓慢却从不停歇地扫落叶，与“我”跑两圈就扶栏停下形成对照，以他的执着衬托“我”的动摇；落叶扫了又落暗示挫折会反复出现，为下文“我”每天坚持跑圈、最终突破自我作铺垫。","points":["答出衬托（或对比）的表现手法，得1分","答出清洁工缓慢扫落叶却从不停歇的内容，得1分","答出以清洁工的执着衬托“我”的动摇，得1分","答出暗示挫折反复或为下文坚持与突破作铺垫，得1分"],"templateId":"t9"},{"id":"a2q2","type":"段落的作用","score":3,"question":"文章结尾一段在结构和内容上有什么作用？","answer":"结构上，结尾照应开头的“不及格”成绩单和起跑线，收束全文，使文章首尾圆合；内容上，点明“突破是战胜想放弃的自己”这一主旨，并以梧桐叶落了又扫的回忆呼应第③段，升华主题，给读者以启迪。","points":["答出结构上照应开头、收束全文，得1分","答出内容上点明“突破是战胜自己”的主旨，得1分","答出呼应前文梧桐叶细节或升华主题，得1分"],"templateId":"t7"},{"id":"a2q3","type":"描写方法及其作用","score":3,"question":"第⑥段中“咬牙摆臂，冲过终点时，秒表定格在三分四十二秒”运用了什么描写方法？有什么作用？","answer":"运用动作描写（细节描写）。“咬牙”“摆臂”“冲过”一连串动词，写出“我”在最后一百米拼尽全力、咬牙坚持的状态；精确到秒的成绩增强了真实感。整句生动表现了“我”突破自我后的激动与自豪，突出坚持就能战胜自己的主题。","points":["答出动作描写或细节描写，得1分","结合“咬牙”“摆臂”“冲过”分析出咬牙坚持的状态，得1分","答出表现激动自豪或突出坚持战胜自己的主题，得1分"],"templateId":"t8"},{"id":"a2q4","type":"概括文章内容","score":2,"question":"请用简洁的语言概括本文的主要内容。","answer":"文章写“我”在八百米测试中不及格，受到体育老师鼓励后，每天放学独自到操场跑圈，从三圈加到五圈，即使下雨也坚持跑完，最终在正式测试中及格，并从中懂得突破自我、战胜退缩的道理。","points":["答出起因：测试不及格并受到老师鼓励，得1分","答出经过与结果：坚持跑圈、最终及格并悟出道理，得1分"],"templateId":"t1"},{"id":"a2q5","type":"启示感悟","score":4,"question":"结合文章和生活实际，谈谈你对“所谓突破，不是把对手甩在身后，而是把昨天那个想放弃的自己，轻轻推过终点线”这句话的理解。","answer":"这句话的意思是，真正的突破不在于超过别人，而在于战胜自己的怯懦与退缩。文中的“我”从不及格到及格，赢的是那个想停下的自己。我在练字时也曾想放弃，后来坚持每天写一张，字渐渐端正起来。可见只要不轻言放弃，每个人都能跨过自己的终点线。","points":["答出句子含义：突破是战胜自己而非超过别人，得1分","结合文中“我”从不及格到及格的经历分析，得1分","联系生活实际举出一个具体实例，得1分","答出启示或结论：不轻言放弃，得1分"],"templateId":"t11"}]},{"id":"a3","title":"那场春雨","level":"基础","words":719,"text":"初二下学期，我的语文成绩掉得厉害。那次作文发下来，分数栏里写着“62”，卷角只批了四个字：“空、假、没有我。”我把卷子对折，塞进书包最里层，一整天没敢抬头看老师。\n语文老师姓陈，四十多岁，鼻梁上架一副细边眼镜，说话很轻，笑起来眼角有细细的纹。放学后她把我叫到办公室，我以为要挨训，手心攥出了汗。她却把一杯温水推到我面前：“先喝口水，咱们聊聊你写的东西。”\n她从抽屉里取出我的作文本，一页页翻给我看。写母爱的那篇，通篇是“深夜送伞”“雨中背我”，她用红笔在旁边画了个圈：“这些事，是你亲眼见的，还是作文书上看来的？”我低着头，声音小得像蚊子：“书上看来的。”\n“那你就丢了自己。”她摘下眼镜擦了擦，望着窗外。那天正下着春雨，细密的雨丝把玻璃打成一片朦胧。她忽然念了一句诗：“随风潜入夜，润物细无声。”她说：“好文章就像这雨，不喊口号，却让人心里湿了一片。”她让我重写，题目就叫《我家的一件小事》，只写真的，不许编。\n那晚我写到十一点，写父亲修自行车时手指上的油污，写母亲把剩饭热了两遍端上桌。作文本交上去后，陈老师在班上念了其中一段：“你们看，这就是生活，不用漂亮词儿也动人。”我趴在桌上，耳朵烫得厉害，心里却第一次有了写作文的底气。\n期末考试，我的语文考了103分。成绩单发下来那天，我在办公室外站了很久，最终没进去，只把一张纸条从门缝塞进去：“老师，谢谢您让我找回了自己。”第二天，纸条被夹回我的作业本里，背面多了一行字：“润物细无声，不必谢。”\n后来我才知道，那段时间陈老师家里有事，常常批改到很晚，可她从没在我们面前提过一个字。如今我写文章，仍会想起那个春雨的傍晚——好的教育就像那场雨，落下时悄无声息，多年以后才发现它早已渗进心里，长出了根。","theme":"师恩","questions":[{"id":"a3q1","type":"情感与主旨概括","score":4,"question":"文章表达了作者怎样的思想感情？请结合全文概括文章主旨。","answer":"文章通过陈老师耐心引导“我”写真事、重拾写作信心的往事，表达了“我”对老师由衷的感激与怀念。主旨是赞美如春雨般润物无声的教育：老师以尊重与点拨帮助学生找回真实的自我；也说明好文章源于真实生活、贵在真情实感。","points":["答出对老师的感激与怀念之情，得1分","结合老师引导“我”写真事、念作文的具体事件，得1分","答出主旨：教育润物无声、帮助学生找回自我，得1分","答出作文要写真事抒真情，得1分"],"templateId":"t10"},{"id":"a3q2","type":"句子赏析","score":3,"question":"赏析第④段中“好文章就像这雨，不喊口号，却让人心里湿了一片”这句话。","answer":"运用比喻，把好文章比作春雨，形象地写出好文章不必喊口号、堆砌华丽词藻，而应含蓄自然、潜移默化地打动读者；“心里湿了一片”把抽象的触动写得具体可感。这句话既点拨了写法，也暗合老师如春雨般的教育方式，为下文“我”写真事、找回自信作铺垫。","points":["答出比喻手法并把好文章比作春雨，得1分","分析出好文章含蓄自然、打动读者或“心里湿了一片”的具体效果，得1分","答出与老师教育方式相关或为下文作铺垫，得1分"],"templateId":"t4"},{"id":"a3q3","type":"古诗词鉴赏与文言翻译","score":4,"question":"陈老师引用的杜甫诗句“随风潜入夜，润物细无声”是什么意思？请赏析它在这里的表达效果。","answer":"诗句意思是：春雨随着春风在夜里悄悄落下，无声地滋润万物。老师借它点明写作要含蓄自然、以情动人；又以春雨比喻自己的教育，写出耐心细致的引导在不经意间滋润了“我”的心。它与结尾“好的教育就像那场雨”相照应，含蓄赞美润物无声的师恩，深化主旨。","points":["答出诗句意思：春雨夜里悄悄落下、无声滋润万物，得1分","答出借诗句点明写作要含蓄自然、以情动人，得1分","答出以春雨比喻老师的教育、滋润学生心灵，得1分","答出照应结尾、赞美师恩或深化主旨，得1分"],"templateId":"t12"},{"id":"a3q4","type":"标题的含义与作用","score":3,"question":"本文以“那场春雨”为题有什么好处？","answer":"表层指初二那年春天的那场细雨，即老师启发“我”写真事的那个傍晚；深层比喻陈老师潜移默化的教诲与关爱。标题一语双关，既是贯穿全文的线索，又设悬念吸引读者，并含蓄点明“师恩润物无声”的主旨，寄托“我”的感激。","points":["答出表层含义：那场真实的春雨或谈话那天的雨，得1分","答出深层含义：比喻老师的教诲与关爱，得1分","答出线索、悬念或点明主旨（任答两点），得1分"],"templateId":"t2"}]}]}</script>
-<script type="application/json" id="DATA_WRITING">{"structures":[{"id":"s1","name":"总—分—总五段式","suitable":"记叙文、议论文通用，最稳的考场保底结构","outline":["第1段：开头点题，交代时间、地点、人物，或用一个短场景引出中心事件，亮出全文主旨句。","第2段：第一层具体叙事，写清事件的起因与经过，加入动作、语言、神态等细节，让画面立起来。","第3段：第二层深入，写事件的高潮或转折，突出人物品质，并写出「我」的心理变化。","第4段：由事及理，用一小段议论抒情点明这件事带给自己的感悟与成长。","第5段：结尾呼应开头，再次点题，用简洁有力的句子收束全文。"],"sample":"教室里的吊扇慢慢转着，卷子上的红叉像一根根小刺。我把头埋得很低，怕同学看见我的眼睛。那天下午，语文老师把我叫到办公室，没有批评，只把我的作文本翻开，指着其中一句说：「你看，这里写得很有画面感。」窗外蝉声正盛，我忽然觉得，那根刺好像没那么扎人了。"},{"id":"s2","name":"小标题／片段式（三类并列）","suitable":"写人、写景，表现人物多个侧面或同一主题的三种场景","outline":["开头：总起一段，引出人物或主题，点明三个片段共同的情感基调。","片段一「……」：第一个小标题领起，写一个具体场景，细节要扎实，不超过全文四分之一。","片段二「……」：第二个小标题，换一个角度或时间叙事，与前一片段形成补充而不重复。","片段三「……」：第三个小标题，写最能体现主题的一幕，作为情感与情节的高潮。","结尾：收束三个片段，点明它们之间的内在联系，把情感升华到主题上。"],"sample":"爷爷的院子里有三样宝贝。清晨，他蹲在菜畦边，用粗糙的手指把黄瓜苗扶正，露水打湿了裤脚。午后，他坐在藤椅里修那台旧收音机，螺丝排成一排，像等待检阅的士兵。傍晚，他把收成的豆角装进塑料袋，执意塞进我的书包。这三幕，拼成了我记忆里最踏实的背影。"},{"id":"s3","name":"一线串珠","suitable":"以一个物件贯穿全文，写亲情、友情、成长与时光主题","outline":["第1段：由一件小物件（书签、旧衣、搪瓷杯等）开篇，描写它的样子，设置悬念。","第2段：写物件第一次出现，交代它的来历和相关的人物，埋下情感线索。","第3段：物件第二次出现，串起一段往事，写出情感的加深与人物的变化。","第4段：物件第三次出现，写出成长与领悟，让它成为情感与时光的见证。","第5段：结尾回到眼前的物件，物在人非或物是人非，含蓄点题。"],"sample":"书桌抽屉最里面躺着一枚铜色书签，边角已经磨得发亮。那是初一那年，同桌小周送我的，上面刻着四个字：「慢慢来。」后来我们分班，联系渐少，可每次考试前，我总要把这枚书签夹进课本。它像一颗小小的钉子，把那些慌张的日子，稳稳地钉在了记忆里。"},{"id":"s4","name":"先抑后扬／波澜式","suitable":"写人叙事类题目，容易出彩，适合表现误解与重新认识","outline":["第1段：开篇写对人物的误解、厌烦，或事件的低落起点，为「抑」做好铺垫。","第2段：具体写几件让人不满意的小事，把贬抑写足，使后面的转折更有力量。","第3段：转折，一件突发事件让人物形象改观，写出「我」内心的震动与愧疚。","第4段：写恍然大悟后的细致观察，重新认识人物，情感由疏远转为敬佩。","第5段：结尾点明先抑后扬的用心，抒发赞美或歉疚之情，揭示主题。"],"sample":"我一度嫌父亲啰嗦。每次出门，他总在门口补一句「路上慢点」，我嫌烦，常常甩上门就走。直到那个雨夜，我看见他举着伞站在单元门口，裤腿全湿，只为了在我下晚自习时，把伞递过来。他依旧只说那三个字，可这一次，我听出了里面藏了一整晚的等候。"},{"id":"s5","name":"议论抒情式","suitable":"适合主题升华、感悟类题目，也可用于材料作文的立意阐述","outline":["第1段：用反问或一组短排比开篇，亮出鲜明观点，不绕弯子。","第2段：举一个典型事例（历史人物或身边小事）作为论据，简述后加以分析。","第3段：再举一个不同角度的事例，与前一个形成并列或正反对比。","第4段：联系现实与自身，把道理落到初三学生的真实生活体验上。","第5段：用呼告或号召收束，让观点与情感一同升华，余韵悠长。"],"sample":"谁说平凡的日子不值得认真过？袁隆平把一生弯进稻田，才换来亿万人碗里的饱满；张桂梅把病痛压在身下，才托起大山女孩的明天。我们或许做不了惊天动地的事，但可以把今天这道难题算到最后一步。所谓伟大，不过是平凡的人，把平凡的事做到了极致。"}],"openings":[{"id":"o1","skill":"场景切入","text":"清晨六点半，楼道里的声控灯一盏盏亮起。我背着书包往下走，看见父亲正蹲在门口，替我把自行车链条上的锈迹一点点擦掉。他没抬头，只说：「今天风大，骑慢些。」那一刻，我忽然发现他的鬓角已经白了。","note":"用一个可视化的生活场景直接开篇，人物、动作、话语同时出场，读者立刻进入画面。适合亲情、成长类题目，比空喊「父爱很伟大」更有说服力。"},{"id":"o2","skill":"细节特写","text":"奶奶把线头抿在嘴里，眯着眼对准针孔，试了三次才穿过去。她坐在阳台的小马扎上，膝头摊着我校服的袖口——那里刚被桌角刮开一道口子。阳光落在她手背上，青筋一根根凸起，像老树根。她低声说：「明天就能穿了。」","note":"把镜头推近到一个具体动作上，用穿针、青筋等细节代替概括描写。适合写亲情、时光、平凡主题，也方便后文照应。"},{"id":"o3","skill":"设问引人","text":"什么是长大？是第一次独自坐火车，是第一次对父母说「对不起」，还是第一次在失败后，没有哭着找人倾诉，而是默默把错题本翻到下一页？我曾经以为长大很远，直到那个深秋的傍晚，我才明白，它其实就藏在一步之遥的地方。","note":"用连续设问制造悬念，同时暗含三个叙事方向，读者带着问题往下读。适合《那一刻，我长大了》一类题目，题眼会被自然点出。"},{"id":"o4","skill":"环境烘托","text":"天阴得很低，操场边的梧桐叶被风翻得哗哗响。八百米的起跑线上，我攥紧号码布，手心全是汗。发令枪响的那一刻，雨点也跟着落下来，砸在跑道上，像一串急促的鼓点。我不知道自己能不能跑完，却清楚地听见了心跳。","note":"用天气和景物为情节定调，把紧张气氛提前铺好。适合挫折、比赛、成长类叙事；注意环境描写要短，两三句即可，别喧宾夺主。"},{"id":"o5","skill":"对比反差","text":"以前的我最怕周末，因为家里总有一股淡淡的药味；现在的我最盼周末，因为那股药味里，多了我给奶奶熬粥的米香。短短半年，那个只会等着被照顾的我，学会了在厨房里踮着脚够柜子上的锅。变化来得悄无声息，却真实得像灶台上的温度。","note":"把过去和现在放在一起，反差越大，成长越明显。适合成长、亲情、责任类题目；对比要在后文有对应的具体事件支撑。"},{"id":"o6","skill":"引用点题","text":"「竹杖芒鞋轻胜马，谁怕？一蓑烟雨任平生。」以前读苏轼，我只觉得这句诗很痛快，却不懂那分痛快从何而来。直到那次月考失利，我撑着伞走在回家的路上，雨打在伞面上噼啪作响，忽然想起这十四个字，脚步竟慢慢稳了下来。","note":"用一句熟悉的诗词引出中心，再迅速落到自己的经历上，避免掉书袋。适合挫折、豁达、读书主题，引用后一定要有个人化的解读。"},{"id":"o7","skill":"欲扬先抑","text":"我承认，一开始我是有点讨厌新来的同桌的。他把桌子挤过来三厘米，说话声音大，课间还总爱讲没头没尾的笑话。我甚至想过请求换座位。直到那天下雨，他一声不响地把伞偏向我这边，自己半个肩膀湿透，我才发现，我看到的只是他的表面。","note":"先写不足，再转折写闪光点，人物立刻立体。适合写人、友情类题目；「抑」要写得具体可信，「扬」要有事件支撑，不能只靠一句赞美。"},{"id":"o8","skill":"直抒胸臆","text":"我多想再听一次那声「慢点儿」啊。楼道里的灯亮了又灭，自行车棚空了一大半，父亲的手也越来越粗糙。那些曾被我嫌烦的叮嘱，如今想起来，竟像一盏盏小小的灯，照亮了我来时的路，也照出了我迟迟才懂的偿还。","note":"开篇直接把情感推到读者面前，适合感情浓烈、有回溯意味的文章。写这类开头要控制篇幅，三五句后立刻进入具体事件，避免空泛抒情。"}],"endings":[{"id":"e1","skill":"首尾呼应","text":"如今再走过那条楼道，声控灯依然一盏盏亮起。我放慢脚步，学着父亲的样子，把电动车推到不挡路的地方。门口没有人再等我，可我知道，那份叮嘱早已装进我的口袋。风还是那天的大，我不再慌张，因为它替我记着一个人走过的路。","note":"结尾回到开头的场景与意象，形成结构上的圆合。适合场景切入、细节特写类开头；呼应时要有一处细节变化，以体现成长。"},{"id":"e2","skill":"卒章显志","text":"那一刻我终于懂了：长大不是一个日子，而是一次次把「我不行」悄悄改成「我再试试」。它没有仪式，没有掌声，甚至没人注意到。可当我把试卷上的红叉一笔笔订正时，我知道，那个只会等答案的小孩，已经留在了昨天。","note":"在最后一段把全文主旨明明白白说出来，点题有力。适合感悟类、成长类题目；前文要留足叙事，结尾的「志」才不会显得突兀。"},{"id":"e3","skill":"以景结情","text":"我走出办公室时，雨已经停了。操场上的水洼映着天光，几片被雨打落的梧桐叶贴在地上一动不动，叶脉却清楚得像一张地图。风吹过来，带着湿润的泥土味。我把作文本抱在怀里，忽然觉得，前方的路哪怕还湿着，也一定能走。","note":"用景物收束全文，把情感藏进画面里，含蓄有余味。适合记叙文结尾；景物要与分析过的事件相关，不能凭空写景。"},{"id":"e4","skill":"反问升华","text":"如果连一道题、一次失败、一段无人喝彩的路都扛不住，又凭什么说要去远方？那些看似微不足道的坚持，其实正是在替未来的自己铺台阶。想到这里，我把笔重新拿起来。窗外的夜色很深，可我的草稿纸上，已经亮起了一行新的算式。","note":"用反问把个人的小感悟推向普遍的道理，增强气势。适合挫折、奋斗主题；反问之后最好紧接一个具体动作，让升华落回地面。"},{"id":"e5","skill":"比喻收束","text":"奶奶的那根白线，如今还缝在我的校服里。它不像彩色的丝线那样耀眼，却把散落的日子一针针连在一起。原来亲情就是这样的线：平时看不见，可每当我走远，轻轻一拽，心就稳稳地回到原地。","note":"用一个贯穿全文的比喻收尾，形象又凝练。适合一线串珠或细节描写的文章，比喻本体要在前文出现过，读者才会会心。"},{"id":"e6","skill":"呼告抒情","text":"父亲啊，您可否慢一点老去？让我再替您擦一次车链，再陪您走一段晚自习后的路。那些被我随手关上的门，如今想来，都关得太急。请把我的成长收下吧，它虽然迟到，却终于学会了回头看您。","note":"直接对着抒情对象说话，感情浓烈，适合亲情、师生、家国主题。呼告要建立在具体事件之上，否则容易显得空喊。"},{"id":"e7","skill":"留白式","text":"我把那枚书签夹回抽屉最里面，轻轻合上。铜色的边角在昏暗里闪了一下，又安静下去。小周已经很久没消息了，可我知道，他送我的那四个字还在。至于我们后来各自走了多远，就留给以后的日子慢慢说吧。","note":"不把话说尽，用动作和物件收尾，给读者想象空间。适合友情、时光、成长主题；留白不等于没主题，题眼仍要在前半句稳稳点住。"},{"id":"e8","skill":"名言收束","text":"合上书页，我记住了那句「先天下之忧而忧，后天下之乐而乐」。范仲淹的一生告诉我：责任从来不是挂在嘴上的口号，而是别人看不见时，你依然愿意多做一点的那份自觉。今天的我，先从把教室最后一排的灯关好做起。","note":"以名句收束，再用一句自己的行动落地，既有分量又不空泛。适合家国、责任、读书主题，引用务求准确，切忌堆砌。"}],"materials":[{"id":"m1","person":"苏轼","tag":"豁达／挫折／坚持","summary":"北宋元丰二年，苏轼因「乌台诗案」被贬黄州。他没有沉溺于委屈，而是在城东的坡地上开荒种田，自号「东坡居士」。一次途中遇雨，同行的人狼狈躲避，他却拄着竹杖慢慢走，写下「一蓑烟雨任平生」。此后又被贬惠州、儋州，他依旧办学、修桥、品荔枝，把苦日子过出了滋味。","usage":"适合挫折、豁达、成长类作文。写「遇到不顺怎么办」时作正面论据，也可与范仲淹并列，表现古人的精神高度；注意不要只抄诗句，要写他具体的行动。"},{"id":"m2","person":"范仲淹","tag":"家国／责任／读书","summary":"范仲淹少年丧父，家境清贫，每天把凝固的粥划成四块，配上切碎的咸菜度日，这就是「断齑画粥」。后来他做官，因推行庆历新政触怒权贵，屡遭贬谪，却始终不肯改口。他在邓州写成《岳阳楼记》，留下「先天下之忧而忧，后天下之乐而乐」的名句，把个人的起落放到了天下之后。","usage":"适合家国、责任、读书、榜样类题目。可作为「心怀天下」的典型论据；与苏轼对比使用更佳：一个豁达自守，一个忧国担当。"},{"id":"m3","person":"袁隆平","tag":"坚持／热爱／平凡","summary":"二十世纪六十年代初，袁隆平在安江农校的试验田里发现一株性状特殊的稻子，从此一头扎进杂交水稻研究。他戴着草帽、穿着胶鞋，蹲在泥水里一穗一穗地观察，1973年终于育成籼型杂交水稻。年过九十，他仍要到田里看稻子，说自己最快乐的时刻，就是看见稻穗长得比人还高。","usage":"适合坚持、热爱、平凡与伟大、梦想类作文。写「把一件事做到极致」时最贴切；细节要落在稻田、草帽、观察稻穗上，避免只写奖项。"},{"id":"m4","person":"屠呦呦","tag":"坚持／责任／读书","summary":"1969年，屠呦呦接下抗疟药物研究的任务。她带着团队查阅两千多个中药方，从古籍《肘后备急方》里读到「青蒿一握，以水二升渍，绞取汁」，意识到高温会破坏药效，于是改用乙醚低温提取。1971年，提取物对鼠疟的抑制率达到百分之百。为了验证安全，她和同事还以身试药。","usage":"适合坚持、责任、读书与传承类题目。突出「从书本中找答案、再用实验验证」的思路，可用于写「读书有用」「古为今用」的主题。"},{"id":"m5","person":"张桂梅","tag":"责任／奉献／教育","summary":"2008年，张桂梅在云南丽江华坪创办了全国第一所免费女子高中。她身患多种疾病，说话吃力，手上常年贴着膏药，却每天清晨五点多起床陪学生晨读，夜里逐个宿舍查寝。十几年间，她把工资和奖金几乎全捐给学校，送一千八百多名大山里的女孩走进大学。","usage":"适合责任、奉献、教育、榜样类作文。写「有人为你点亮一盏灯」时很有力量；也可与身边老师素材搭配，由远及近。"},{"id":"m6","person":"中国航天团队","tag":"家国／热爱／协作","summary":"2020年，嫦娥五号从月球带回一千七百三十一克样品；2021年5月15日，「祝融号」火星车稳稳驶上火星表面。这些数字背后，是一群平均年龄三十多岁的科研人员：为了一个参数的精确，他们在厂房里反复试验，除夕夜也常常守在屏幕前，把每一次发射都当成一场不能重来的考试。","usage":"适合家国、热爱、协作、青春奋斗主题。写「集体力量」或「新时代的中国」时可用；用具体日期和探测器名称，比空说「科技发达」更可信。"},{"id":"m7","person":"戍边战士","tag":"家国／责任／平凡","summary":"在喀喇昆仑高原，海拔五千多米的加勒万河谷，氧气稀薄，巡逻时手脚常常冻伤。2020年6月的一次冲突中，团长祁发宝张开双臂挡在最前面，战士陈祥榕等人壮烈牺牲。陈祥榕的日记里只写着八个字：「清澈的爱，只为中国。」他们守着边境线，也守着身后万家灯火。","usage":"适合家国、责任、平凡中的伟大主题。写「岁月静好背后有人负重前行」时最贴切；注意语气庄重，不要写成空洞口号。"},{"id":"m8","person":"夏伯渝","tag":"挫折／坚持／热爱","summary":"1975年，夏伯渝登珠峰时把睡袋让给队友，双腿严重冻伤，被迫截肢。装上假肢后，他没有离开山，而是继续训练：假肢与残肢反复摩擦，血把袜子浸透，他就换一双再走。2018年5月14日，六十九岁的他第四次冲击，终于站上了珠穆朗玛峰顶。","usage":"适合挫折、坚持、热爱、不服输主题。写「跌倒后站起来」比写一次普通考试失利更有震撼力；也可与自己的失败经历搭配，一远一近。"},{"id":"m9","person":"社区志愿者","tag":"平凡／责任／亲情","summary":"腊月里的一个清晨，小区门口的志愿者穿着红马甲，一字排开登记信息。一位独居老人不会用手机买菜，他把装着青菜和鸡蛋的袋子提到五楼，老人隔着门连声道谢。那天他走了两万步，嗓子喊哑了，晚饭却只吃了几口。他说：「都是邻居，搭把手是应该的。」","usage":"适合平凡、责任、温暖、身边好人主题。可用于以小见大的记叙文，也可作为议论段中的现实例证，写「身边的榜样」。"},{"id":"m10","person":"外卖骑手","tag":"平凡／责任／坚持","summary":"暴雨那天中午，一位外卖骑手把餐盒揣进雨衣里，怕雨水渗进去。导航不断提示即将超时，他在路口停稳，用手背抹了一把脸上的雨水，才把餐递给用户，轻声说：「对不起，迟到了。」用户接过餐时才发现，他的裤腿已经全湿，可餐盒还是干的。","usage":"适合平凡、责任、职业坚守、尊重劳动者主题。写「每一份认真都值得被看见」时很好用；也可反思我们对待服务人员的态度。"},{"id":"m11","person":"我的奶奶","tag":"亲情／时光／平凡","summary":"每个周末，奶奶都坐在阳台的小马扎上择菜。她眯着眼穿针，线头抿在嘴里，试几次才穿进针孔。吃饭时，她总把炖得软烂的排骨夹进我的碗里，自己啃剩下的骨头。我后来才发现，她那双手指关节已经变形，却仍能在冬天里，为我织完一条围巾。","usage":"适合亲情、时光、藏在细节里的爱主题。写《藏在______里的爱》可直接填入「排骨」「针脚」等，用具体物件代替抽象抒情。"},{"id":"m12","person":"我的父亲","tag":"亲情／责任／成长","summary":"父亲话很少。下雨天他骑车来接我，总把雨衣整个披在我身上，自己只戴一顶旧帽子。他把车停在离校门两百米的地方，说是怕同学看见笑话我。回家路上，他只问一句：「冷不冷？」多年后我才懂，那两百米的距离里，藏着一个不善言辞的人的全部体贴。","usage":"适合亲情、父爱、成长类题目。写先抑后扬结构尤其合适：先写嫌他啰嗦，再写雨夜的等候，转折自然有力。"},{"id":"m13","person":"我的语文老师","tag":"成长／师生／鼓励","summary":"初三那年的晚自习后，老师把我留在教室讲作文。她用红笔在草稿纸上一层层示范怎样把一句概括的话写具体，纸写了三张。我的作文本上，她写满批注，最后一行是：「你的细节很有画面感，别怕慢。」那晚办公室的灯，是整层楼最后熄灭的一盏。","usage":"适合成长、师生情、鼓励与自信主题。可用于《致敬______》《有______相伴的日子》；写老师要落在具体动作和一句原话上。"},{"id":"m14","person":"一次失败的比赛","tag":"挫折／成长／坚持","summary":"校运会八百米，我练了整整三个月。最后一百米，我被身后的同学超过，只拿到第四名。我蹲在跑道边，把号码布攥成一团，同学递来毛巾却没说话。回教室后，我把计时表贴在书桌前，第二天开始早起跑两圈。名次没有再拿过第一，但我学会了和失败相处。","usage":"适合挫折、成长、越过那道坎主题。写亲身经历最能打动人；重点不在输赢，而在赛后的动作与心理变化。"}],"quotes":[{"id":"q1","text":"山重水复疑无路，柳暗花明又一村。","tag":"挫折／转机","where":"陆游《游山西村》。写困境中出现转机。"},{"id":"q2","text":"长风破浪会有时，直挂云帆济沧海。","tag":"信心／追梦","where":"李白《行路难（其一）》。写面对困难仍有信心。"},{"id":"q3","text":"沉舟侧畔千帆过，病树前头万木春。","tag":"挫折／乐观","where":"刘禹锡《酬乐天扬州初逢席上见赠》。写个人失意与新旧更替。"},{"id":"q4","text":"不以物喜，不以己悲。","tag":"豁达／心态","where":"范仲淹《岳阳楼记》。写面对得失的心态。"},{"id":"q5","text":"先天下之忧而忧，后天下之乐而乐。","tag":"家国／责任","where":"范仲淹《岳阳楼记》。写胸怀天下的担当。"},{"id":"q6","text":"纸上得来终觉浅，绝知此事要躬行。","tag":"读书／实践","where":"陆游《冬夜读书示子聿》。写读书与实践的关系。"},{"id":"q7","text":"少壮不努力，老大徒伤悲。","tag":"时光／奋斗","where":"汉乐府《长歌行》。写珍惜时间。"},{"id":"q8","text":"锲而不舍，金石可镂。","tag":"坚持","where":"《荀子·劝学》。写持之以恒。"},{"id":"q9","text":"海内存知己，天涯若比邻。","tag":"友情","where":"王勃《送杜少府之任蜀州》。写友情不受距离限制。"},{"id":"q10","text":"谁言寸草心，报得三春晖。","tag":"亲情","where":"孟郊《游子吟》。写母爱与子女的回报。"},{"id":"q11","text":"人生自古谁无死，留取丹心照汗青。","tag":"家国／气节","where":"文天祥《过零丁洋》。写忠诚与气节。"},{"id":"q12","text":"生于忧患，死于安乐。","tag":"挫折／忧患","where":"《孟子·告子下》。写困境磨炼人。"},{"id":"q13","text":"业精于勤，荒于嬉；行成于思，毁于随。","tag":"勤奋／读书","where":"韩愈《进学解》。写学业靠勤奋和思考。"},{"id":"q14","text":"路漫漫其修远兮，吾将上下而求索。","tag":"追求／探索","where":"屈原《离骚》。写不懈探索。"},{"id":"q15","text":"千磨万击还坚劲，任尔东西南北风。","tag":"坚韧","where":"郑燮《竹石》。写经受磨难仍不屈服。"},{"id":"q16","text":"会当凌绝顶，一览众山小。","tag":"志向／登高","where":"杜甫《望岳》。写远大志向。"}],"topics":[{"id":"p1","title":"那一刻，我长大了","type":"全命题","hint":"题眼是「那一刻」和「长大」。必须集中写一个具体的瞬间，写出心理的突变，而不是罗列多件事。常见跑题是只写生日、长高等生理变化，或通篇写一件普通好事却没有「顿悟」的一刻。","outline":["开头：用一个细节或设问引出「长大」，点出自己曾经的不懂。","主体：写清事件的起因、经过，重点刻画那一刻的动作、表情和内心震动。","升华：由那一刻悟出一个道理，说明自己与过去的不同。","结尾：回扣题目，用简洁的句子点明「长大」的真正含义。"]},{"id":"p2","title":"越过那道坎","type":"全命题","hint":"题眼是「坎」和「越过」。坎可以是具体的困难，也可以是心理障碍；重点在「越」的过程，而非坎本身。常见跑题是只写困难多艰苦，缺少自己的行动与变化，或把「坎」写成纯粹的客观阻碍而无人格成长。","outline":["开头：点出那道坎是什么，写出当时的压迫感。","主体：写尝试、失败、再尝试的过程，突出心理的起伏。","高潮：写越过坎的关键一刻，用动作和细节表现坚持。","结尾：回头看那道坎，写出收获与新的认识。"]},{"id":"p3","title":"路上的风景","type":"全命题","hint":"题眼是「路上」和「风景」。风景既可以是实景，更应是人情、精神之美；必须写「在路上」的所见所感。常见跑题是写成纯写景游记，或只写目的地而忽略沿途，缺少由景及人的感悟。","outline":["开头：交代一次出行或一段日常路线，点出「风景」的双关意味。","主体：写沿途所见的人与事，用细节刻画其中的动人之处。","感悟：写出这处「风景」为何难忘，它与自然景色有何不同。","结尾：收束到人生之路，点明风景一直在路上。"]},{"id":"p4","title":"遇见更好的自己","type":"全命题","hint":"题眼是「遇见」和「更好」。要写出从旧我到新我的变化，且变化须有具体事件推动。常见跑题是通篇自我介绍或空喊口号，没有对比，也看不出「更好」体现在哪里。","outline":["开头：写出曾经那个不够好的自己，形成参照。","主体：写促使改变的一件事，突出自己的选择与行动。","对比：写改变之后的状态，用具体细节体现「更好」。","结尾：点题，表达对成长的珍视与继续前行的信心。"]},{"id":"p5","title":"有______相伴的日子","type":"半命题","hint":"题眼是「相伴」和「日子」。补题要明确，如「有书香相伴的日子」；要写出一段时间的持续陪伴，而非一次偶遇。常见跑题是把题目补全后只写一个人或一件事，缺少「日子」的延续感，或补题过大、无法落实细节。","outline":["开头：补全题目，交代陪伴的对象和那段日子的起点。","主体：用两三个片段写陪伴中的具体场景，写出细节与温度。","转折：写这段日子里的困难或自己的懈怠，以及陪伴如何支撑自己。","结尾：回望那段日子，点明陪伴带来的改变。"]},{"id":"p6","title":"这小子真______","type":"半命题","hint":"题眼是「这小子」和所填的形容词。题目口语化，适合写身边同龄人（也可写自己），必须靠事例把性格特征写活。常见跑题是补成褒义词后只堆赞美，没有具体情节；或写成人物简介，缺少一个让人信服的高潮场景。","outline":["开头：补全题目，用一句话勾勒人物的整体印象。","主体：写两三件小事，以动作、语言、神态表现人物特点。","高潮：重点写一个的场景，让所填的词得到充分证明。","结尾：用一句带感情的话收束，表达欣赏或亲近。"]},{"id":"p7","title":"藏在______里的爱","type":"半命题","hint":"题眼是「藏」和「爱」。补题宜小不宜大，如「藏在排骨里的爱」「藏在旧书签里的爱」；要写出爱不张扬、需要发现的过程。常见跑题是直白抒情、把爱直接说出来，失去「藏」的味道，或补题太抽象导致全文空泛。","outline":["开头：补全题目，写出自己起初的浑然不觉。","主体：围绕所填物件或场景，写几个具体细节，让爱慢慢浮现。","发现：写自己何时、因何察觉这份爱，刻画心理变化。","结尾：回扣题目，点出「藏」起来的爱为何更动人。"]},{"id":"p8","title":"致敬______","type":"半命题","hint":"题眼是「致敬」，含有敬意与学习之意。补题可大可小，但要写出值得致敬的具体理由，避免写成空洞赞美。常见跑题是只抄人物生平、堆砌称号，没有自己的感受；或对象过于宽泛，导致全文没有聚焦的画面。","outline":["开头：补全题目，直接表明致敬的对象和心中的敬意。","主体：用一到两个具体场景写对象的所作所为，细节要扎实。","联系：写这份品质给自己的触动，以及自己可以怎样去做。","结尾：以呼吁或表态收束，把敬意落到当下的行动上。"]}]}</script>
-<script>
-const RD=JSON.parse(document.getElementById('DATA_READING').textContent);
-const WR=JSON.parse(document.getElementById('DATA_WRITING').textContent);
-const KEY='yuwen-hebei-v1';
-const THEMES=[['coral','珊瑚红'],['blue','雾霾蓝'],['mint','薄荷绿'],['plum','梅子紫']];
-let uiTheme;try{uiTheme=localStorage.getItem('yuwen-theme')||'coral'}catch(e){uiTheme='coral'}
-let glass;try{glass=localStorage.getItem('yuwen-glass')||'full'}catch(e){glass='full'}
-function applyGlass(){document.documentElement.classList.toggle('lite',glass==='lite')}
-applyGlass();
-function applyTheme(){document.documentElement.setAttribute('data-theme',uiTheme)}
-applyTheme();
-const TABS=[['today','今日','今'],['reading','阅读','阅'],['writing','作文','作'],['wrong','错题','错'],['me','我的','我']];
-const DAILY=[
- {k:'tpl',t:'背 1 个答题模板',go:()=>{tab='reading';sub.read='模板';}},
- {k:'read',t:'做 2 道阅读题',go:()=>{tab='reading';sub.read='实战';}},
- {k:'mat',t:'记 2 条素材 / 金句',go:()=>{tab='writing';sub.write='素材';}},
- {k:'write',t:'写 1 个开头或列提纲',go:()=>{tab='writing';sub.write='题目';}}
-];
-function defaults(){return{full:120,target:112,scores:[],tplMaster:{},answers:{},wrong:{},fav:{},
- daily:{},outlines:{},logs:[],streak:{n:0,last:''}}}
-let S;try{S=Object.assign(defaults(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=defaults()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('存储空间不足，请在「我的」导出数据')}}
-let _st;function saveSoon(){clearTimeout(_st);_st=setTimeout(save,500)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(_st);save()}});
-document.addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(t){const r=t.getBoundingClientRect();t.style.setProperty('--rx',(e.clientX-r.left)+'px');t.style.setProperty('--ry',(e.clientY-r.top)+'px')}},{passive:true});
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function br(s){return esc(s).replace(/\n/g,'<br>')}
-function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function dayOffset(n){const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function checkIn(){if(S.streak.last===today())return;S.streak.n=(S.streak.last===dayOffset(-1))?S.streak.n+1:1;S.streak.last=today();save()}
-function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1900)}
-function getDay(){if(!S.daily[today()])S.daily[today()]={};return S.daily[today()]}
-let tab='today',sub={read:'模板',write:'结构'};
-let ui={article:0,openTpl:'',openAcc:{},writeFilter:'全部',reveal:{},shuffle:0,editScore:null,drafts:{},hits:{},chk:{},wt:'',wl:'',fold:false,top:false,just:null,wshow:{}};
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="kicker"><span class="dot" aria-hidden="true"></span> AI Agent Skill · 主文件 SKILL.md</div>
+        <h1>把一份问卷，<br>做成一次<em>有用的对话</em>。</h1>
+        <p class="lede">从需求判断、题目设计、分支与校验，到评分、结果页和 28 天计划。单文件、手机优先、离线可用，双击就能填。</p>
+        <div class="actions">
+          <a class="btn btn-pri" href="examples/yuwen-study/questionnaire.html">在线试填语文诊断 <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="https://github.com/Tommy639/yuwen-study" target="_blank" rel="noopener">看 GitHub 仓库</a>
+        </div>
+        <p class="hero-note">语文学习是仓库里的完整示例：8 问 → 诊断报告 → 28 天计划。</p>
+      </div>
+      <div class="hero-art" aria-label="诊断报告预览">
+        <div class="mock">
+          <div class="mock-bar">
+            <span>语文提分 · 诊断报告</span>
+            <span class="mock-stamp">已诊断</span>
+          </div>
+          <div class="mock-title">未来 4 周，<br>先抓<em>现代文阅读</em><br>+ 基础积累。</div>
+          <div class="mock-meta"><span>30 分钟 / 日</span><span>28 天</span><span>2 个重点</span></div>
+          <div class="mock-card">
+            <small>01 · 优先突破</small>
+            <b>现代文阅读</b>
+            <span>隔天 1 篇，只练一个题型；先写自己的答案。</span>
+          </div>
+          <div class="mock-card quiet">
+            <small>02 · 同步稳住</small>
+            <b>基础积累</b>
+            <span>每天 10 分钟，5 个易错字 + 1 句默写。</span>
+          </div>
+          <div class="mock-note">先诊断，再用力。<span>QUESTIONNAIRE STUDIO</span></div>
+        </div>
+      </div>
+    </section>
 
-let _tabbarHTML='';
-function render(){const y=window.scrollY;document.getElementById('app').innerHTML='<div class="page-content'+(ui.top?' enter':'')+'">'+({today:vToday,reading:vReading,writing:vWriting,wrong:vWrong,me:vMe})[tab]()+'</div>';
- const tb=TABS.map(([k,n,i])=>'<button data-tab="'+k+'" class="'+(tab===k?'on':'')+'"><span class="ic">'+i+'</span>'+n+'</button>').join('');
- if(tb!==_tabbarHTML){document.getElementById('tabbar').innerHTML=tb;_tabbarHTML=tb}
- if(ui.top||window.scrollY!==y)window.scrollTo(0,ui.top?0:y);ui.top=false;if(ui.just){const j=ui.just;ui.just=null;const el=document.querySelector(j);if(el)el.classList.add('in')}}
-function go(t,s){tab=t;if(s)sub[t]=s;ui.top=true;render()}
+    <section class="strip" aria-label="项目概览">
+      <div><b>6–12 题</b><span>手机问卷的舒适区</span></div>
+      <div><b>1 个 HTML</b><span>无构建、无 CDN、无后端</span></div>
+      <div><b>0 上传</b><span>答案只留在本机</span></div>
+    </section>
 
-/* ---------- 今日 ---------- */
-function prog(k,d){
- if(k==='tpl')return [d.tpl?1:0,1];
- if(k==='read')return [Math.min(2,Object.keys(d.read||{}).length),2];
- if(k==='mat')return [Math.min(2,Object.keys(d.mat||{}).length),2];
- return [d.write?1:0,1]}
-function vToday(){
- const d=getDay(),ps=DAILY.map(x=>prog(x.k,d)),done=ps.filter(p=>p[0]>=p[1]).length;
- const dt=new Date(),dateStr=(dt.getMonth()+1)+'月'+dt.getDate()+'日 周'+'日一二三四五六'[dt.getDay()];
- const last=S.scores.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
- const q=WR.quotes[(dt.getDate()+ui.shuffle)%WR.quotes.length];
- const totalQ=RD.articles.reduce((n,a)=>n+a.questions.length,0);
- return '<div class="head"><div class="h1">今日训练</div><div class="muted">'+dateStr+'　连续 '+S.streak.n+' 天　目标 '+S.target+' 分</div></div>'
- +'<div class="card"><div class="between"><div class="h2" style="margin:0">训练清单</div><span class="tiny">'+done+' / '+DAILY.length+'</span></div>'
- +'<div class="bar" style="margin:10px 0 12px"><i style="width:'+(done*100/DAILY.length)+'%"></i></div>'
- +'<div class="tile-grid">'+DAILY.map((x,i)=>{const p=ps[i],ok=p[0]>=p[1];return '<button class="tile" data-task="'+x.k+'"><span class="tile-name">'+x.t+'</span><span class="tile-check '+(ok?'on':'')+'">'+(ok?'已完成':(p[1]>1?p[0]+' / '+p[1]:'去做'))+'</span></button>'}).join('')+'</div>'
- +'<div class="tiny" style="margin-top:8px">点任务进入对应练习，完成后自动记录。</div></div>'
- +'<div class="card"><div class="statline">'
- +'<div class="metric"><b>'+(last?last.value:'—')+'</b><span>最近成绩</span></div>'
- +'<div class="metric"><b class="g">'+Object.keys(S.tplMaster).length+'/'+RD.templates.length+'</b><span>模板掌握</span></div>'
- +'<div class="metric"><b>'+Object.keys(S.answers).length+'/'+totalQ+'</b><span>阅读题已答</span></div></div></div>'
- +'<div class="card"><div class="between" style="margin-bottom:8px"><div class="h2" style="margin:0">今日金句</div><button class="btn sm" data-act="reroll">换一句</button></div><div class="quote">'+esc(q.text)+'</div><div class="tiny" style="margin-top:8px">'+esc(q.where)+'</div></div>';
-}
+    <section class="section" aria-labelledby="principles-title">
+      <div class="section-head">
+        <h2 id="principles-title">不是把问题<em>堆在一起</em>。</h2>
+        <span class="idx">01 / PRINCIPLES</span>
+      </div>
+      <div class="principle-grid">
+        <article class="principle">
+          <div class="num">A · 结果先行</div>
+          <b>先定结果，再排题目</b>
+          <p>每道题都要能影响结果。删掉「问了也不知道怎么用」的问题，结果才解释得清。</p>
+        </article>
+        <article class="principle">
+          <div class="num">B · 填写体验</div>
+          <b>一屏一题，知道还剩多少</b>
+          <p>进度、返回、分支、校验和自动保存都在该在的位置；手机上一只手能填完。</p>
+        </article>
+        <article class="principle">
+          <div class="num">C · 交付形态</div>
+          <b>一个文件，能带走</b>
+          <p>内联 CSS/JS，双击打开；答案写 localStorage，结果能打印，也能导出。</p>
+        </article>
+      </div>
+    </section>
 
-/* ---------- 阅读 ---------- */
-function vReading(){
- return '<div class="subtabs"><button data-sub="模板" class="'+(sub.read==='模板'?'on':'')+'">答题模板 '+RD.templates.length+'</button><button data-sub="实战" class="'+(sub.read==='实战'?'on':'')+'">实战练习</button></div>'
- +(sub.read==='模板'?vTemplates():vPractice());
-}
-function vTemplates(){
- return '<div class="card tight"><div class="muted">先背“公式”，再做题。做题时按步骤写，每一点都要拉回原文。</div></div>'
- +RD.templates.map(t=>{const o=ui.openTpl===t.id,m=!!S.tplMaster[t.id];
-  return '<div class="acc '+(o?'open':'')+'" data-acc="'+t.id+'"><div class="acc-head" data-act="tpl" data-id="'+t.id+'">'
-  +'<div style="flex:1"><span class="badge '+(m?'green':'')+'">'+(m?'✓ 已掌握':'待掌握')+'</span> <b>'+esc(t.name)+'</b><div class="tiny">'+esc(t.trigger)+'</div></div><span class="arrow">▶</span></div>'
-  +(o?'<div class="acc-body"><div class="formula">'+esc(t.formula)+'</div>'
-   +'<div class="h3">答题步骤</div><ol class="steps">'+t.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'
-   +'<div class="h3">示范答案</div><div class="answer">'+esc(t.example)+'</div>'
-   +'<div class="h3" style="margin-top:10px">小心失分</div><div class="muted">'+esc(t.tip)+'</div>'
-   +'<div style="margin-top:11px"><button class="btn '+(m?'':'pri')+' sm" data-act="master" data-id="'+t.id+'">'+(m?'取消掌握':'标记已掌握')+'</button></div></div>':'')+'</div>';
- }).join('');
-}
-function paras(a){
- const qs=[];a.questions.forEach(q=>{(q.question.match(/“[^”]{6,}”/g)||[]).forEach(m=>qs.push(esc(m.slice(1,-1))))});
- return a.text.split('\n').map((p,i)=>{let h=esc(p);qs.forEach(x=>{h=h.split(x).join('<u>'+x+'</u>')});return '<p class="para"><span class="pn">'+'①②③④⑤⑥⑦⑧⑨⑩'[i]+'</span>'+h+'</p>'}).join('')}
-function vPractice(){
- const a=RD.articles[ui.article]||RD.articles[0],f=ui.fold;
- return '<div class="card tight"><div class="scroll-x">'+RD.articles.map((x,i)=>'<button class="chip '+(i===ui.article?'on':'')+'" data-act="art" data-i="'+i+'">'+esc(x.title)+'</button>').join('')+'</div>'
- +'<div class="between"><div><b>'+esc(a.title)+'</b> <span class="badge">'+esc(a.level)+'</span></div><span class="tiny">'+esc(a.theme)+'　约'+a.words+'字</span></div></div>'
- +'<div class="card"><div class="article-wrap"><div class="article serif'+(f?'':' expanded')+'" id="arttext">'+paras(a)+'</div>'+(f?'<div class="fade"></div>':'')+'</div><button class="btn sm block" data-act="fold" style="margin-top:10px">'+(f?'展开全文':'收起文章')+'</button></div>'
- +'<div class="h2" style="margin:16px 2px 10px">题目（'+a.questions.length+' 道，共 '+a.questions.reduce((n,q)=>n+q.score,0)+' 分）</div>'
- +a.questions.map(q=>qCard(q)).join('');
-}
-function qCard(q){
- const rec=S.answers[q.id],shown=!!ui.reveal[q.id]||!!rec;
- const hits=ui.hits[q.id]||(rec?rec.hit:[]);
- const per=q.score/q.points.length,got=Math.round(per*hits.length*10)/10;
- const txt=ui.drafts[q.id]!==undefined?ui.drafts[q.id]:(rec?rec.text:'');
- const tpl=RD.templates.find(t=>t.id===q.templateId);
- return '<div class="card" id="q-'+q.id+'"><div class="between"><div><span class="badge red">'+esc(q.type)+'</span> <span class="badge">'+q.score+' 分</span></div>'
- +(tpl?'<span class="tiny">套用：'+esc(tpl.name)+'</span>':'')+'</div>'
- +'<div style="margin:9px 0;font-weight:600">'+esc(q.question)+'</div>'
- +'<textarea data-answer="'+q.id+'" placeholder="先自己写答案，再对照参考">'+esc(txt)+'</textarea>'
- +'<div style="margin-top:9px" class="row"><button class="btn sm" data-act="reveal" data-id="'+q.id+'">'+(shown?'收起答案':'对照答案')+'</button>'
- +'<span class="tiny">'+(rec?'已保存 '+Math.round(per*rec.hit.length*10)/10+' / '+q.score+' 分':'写完后自评得分')+'</span></div>'
- +(shown?'<div class="answer"><b>参考答案</b><br>'+esc(q.answer)+'</div>'
-  +'<div class="h3" style="margin:12px 0 4px">对照得分点，勾选你写到的（每条约 '+Math.round(per*10)/10+' 分）</div>'
-  +q.points.map((p,i)=>'<label class="point"><input type="checkbox" data-hit="'+q.id+'" data-i="'+i+'" '+(hits.indexOf(i)>=0?'checked':'')+'><span>'+esc(p)+'</span></label>').join('')
-  +'<div class="between" style="margin-top:10px"><b id="got-'+q.id+'" style="color:var(--ok)">自评 '+got+' / '+q.score+'</b>'
-  +'<button class="btn sm pri" data-act="saveans" data-id="'+q.id+'">保存</button></div>':'')+'</div>';
-}
+    <section class="section" id="example" aria-labelledby="example-title">
+      <div class="section-head">
+        <h2 id="example-title">语文学习：<em>从诊断到计划</em></h2>
+        <span class="idx">02 / EXAMPLE</span>
+      </div>
+      <p class="section-sub">不是一张静态表单：填完会得到两个优先模块、每日节奏、4 周安排和今晚就能做的 3 个动作。</p>
+      <div class="example-grid">
+        <div class="example-copy">
+          <h3>8 个问题，换一份能执行的处方</h3>
+          <p>年级、分数区间、目标、每日时间、薄弱模块、失分题型、习惯、节奏。选「说不清」会多追问一题，题号按可见题数重算。</p>
+          <ul>
+            <li>2 个重点模块：为什么是它，这周怎么练</li>
+            <li>每天 15–60 分钟，按能坚持的节奏排</li>
+            <li>4 周时间线：补漏、专项、输出、套卷</li>
+            <li>结果可打印，刷新后还能继续</li>
+          </ul>
+          <div class="example-links">
+            <a class="btn btn-pri" href="examples/yuwen-study/questionnaire.html">试填诊断 <span aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href="examples/yuwen-study/plan.html">看 28 天计划</a>
+          </div>
+        </div>
+        <div class="shots">
+          <a class="shot" href="examples/yuwen-study/questionnaire.html" aria-label="打开语文诊断问卷">
+            <img src="docs/preview-questionnaire.png" alt="语文学习诊断问卷首屏" loading="lazy">
+            <div class="shot-cap"><b>问卷</b><span>8 问 · 约 2 分钟</span></div>
+          </a>
+          <a class="shot" href="examples/yuwen-study/questionnaire.html" aria-label="打开语文诊断报告">
+            <img src="docs/preview-result-top.png" alt="语文诊断报告顶部" loading="lazy">
+            <div class="shot-cap"><b>报告</b><span>先抓 2 块</span></div>
+          </a>
+        </div>
+      </div>
+    </section>
 
-/* ---------- 作文 ---------- */
-function vWriting(){
- const tabs=[['结构','结构模板'],['开头结尾','开头结尾'],['素材','素材库'],['金句','金句'],['题目','题目'],['自评','作文自评']];
- return '<div class="subtabs">'+tabs.map(([k,n])=>'<button data-sub="'+k+'" class="'+(sub.write===k?'on':'')+'">'+n+'</button>').join('')+'</div>'
- +({结构:vStruct,开头结尾:vOpenEnd,素材:vMaterials,金句:vQuotes,题目:vTopics,自评:vSelfCheck})[sub.write]();
-}
-function favBtn(id,label){return '<button class="btn sm '+(S.fav[id]?'pri':'')+'" data-act="fav" data-id="'+id+'">'+(S.fav[id]?'★ 已收藏':'☆ 收藏')+'</button>'}
-function vStruct(){
- return '<div class="card tight"><div class="muted">考场上先定结构再动笔。没把握就用「五段式」，最稳。</div></div>'
- +WR.structures.map(s=>(ui.openAcc['st'+s.id]?'<div class="acc open" data-acc="st'+s.id+'">':'<div class="acc" data-acc="st'+s.id+'">')
- +'<div class="acc-head" data-act="acc" data-k="st'+s.id+'"><div style="flex:1"><b>'+esc(s.name)+'</b><div class="tiny">'+esc(s.suitable)+'</div></div><span class="arrow">▶</span></div>'
- +(ui.openAcc['st'+s.id]?'<div class="acc-body"><ol class="steps">'+s.outline.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><div class="answer">'+esc(s.sample)+'</div></div>':'')+'</div>').join('');
-}
-function vOpenEnd(){
- const oe=[];
- WR.openings.forEach(o=>oe.push(['开头',o]));
- WR.endings.forEach(o=>oe.push(['结尾',o]));
- const seed=ui.shuffle*7,list=oe.map((x,i)=>x).slice(seed).concat(oe.slice(0,seed));
- return '<div class="between" style="margin-bottom:10px"><span class="muted">共 '+WR.openings.length+' 个开头 + '+WR.endings.length+' 个结尾</span><button class="btn sm" data-act="reroll">换一批</button></div>'
- +list.map(([kind,o],i)=>'<div class="card"><div class="between"><span class="badge '+(kind==='开头'?'red':'green')+'">'+kind+'</span><span class="tiny">'+esc(o.skill)+'</span></div>'
- +'<div class="serif" style="margin:8px 0;font-size:15px;line-height:1.9">'+esc(o.text)+'</div>'
- +'<div class="muted">'+esc(o.note)+'</div><div style="margin-top:9px">'+favBtn('oe-'+o.id,kind)+'</div></div>').join('');
-}
-function vMaterials(){
- const tags=['全部'].concat(Array.from(new Set(WR.materials.map(m=>m.tag))));
- const list=ui.writeFilter==='全部'?WR.materials:WR.materials.filter(m=>m.tag===ui.writeFilter);
- return '<div class="scroll-x">'+tags.map(t=>'<button class="chip '+(ui.writeFilter===t?'on':'')+'" data-act="mfilter" data-t="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>'
- +list.map(m=>'<div class="acc '+(ui.openAcc['m'+m.id]?'open':'')+'" data-acc="m'+m.id+'"><div class="acc-head" data-act="acc" data-k="m'+m.id+'">'
- +'<div style="flex:1"><b>'+esc(m.person)+'</b> <span class="badge gold">'+esc(m.tag)+'</span>'+(['m9','m10','m11','m12','m13','m14'].includes(m.id)?' <span class="badge">示例，非真实事迹</span>':'')+'</div><span class="arrow">▶</span></div>'
- +(ui.openAcc['m'+m.id]?'<div class="acc-body"><div class="serif" style="line-height:1.9">'+esc(m.summary)+'</div><div class="formula" style="margin:9px 0">'+esc(m.usage)+'</div>'+favBtn('m-'+m.id,'素材')+'</div>':'')+'</div>').join('');
-}
-function vQuotes(){
- return '<div class="card tight"><div class="muted">金句用来“点题升华”，一段作文 1—2 句就够，别堆。</div></div>'
- +WR.quotes.map(q=>'<div class="card tight"><div class="quote serif">'+esc(q.text)+'</div><div class="between" style="margin-top:8px"><span class="tiny">'+esc(q.tag)+'　'+esc(q.where)+'</span>'+favBtn('q-'+q.id,'')+'</div></div>').join('');
-}
-function vTopics(){
- return WR.topics.map(p=>'<div class="card"><div class="between"><b>'+esc(p.title)+'</b><span class="badge">'+esc(p.type)+'</span></div>'
- +'<div class="muted" style="margin:7px 0"><b>审题：</b>'+esc(p.hint)+'</div>'
- +'<div class="acc '+(ui.openAcc['p'+p.id]?'open':'')+'" data-acc="p'+p.id+'"><div class="acc-head" data-act="acc" data-k="p'+p.id+'"><span class="tiny">看参考提纲</span><span class="arrow">▶</span></div>'
- +(ui.openAcc['p'+p.id]?'<div class="acc-body"><ol class="steps">'+p.outline.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></div>':'')+'</div>'
- +'<label class="field">我的提纲（自动保存）</label><textarea data-outline="'+p.id+'" placeholder="开头写什么？主体分几层？结尾怎么点题？">'+esc(S.outlines[p.id]||'')+'</textarea></div>').join('');
-}
-const CHECKS=[['审清题目，题眼抓得准','跑题直接降档'],['开头 3 行内入题','别绕圈子'],['结构完整，段落不超过 6 段','层次清楚'],['至少 1 处细节描写','动作/神态/语言'],['素材具体，有真实感','拒绝空泛'],['中间有转折或波澜','避免流水账'],['结尾点题并升华','首尾呼应'],['全文扣题词出现 3 次以上','防跑题'],['字数 600 字以上','不足要扣分'],['卷面整洁、少涂改','印象分']];
-function vSelfCheck(){
- const n=CHECKS.filter((c,i)=>ui.chk[i]).length;
- return '<div class="card"><div class="h2">作文自评</div><div class="muted">每条 10 分，90 分以上再誊写。</div>'
- +'<div class="between" style="margin:10px 0"><b id="scn" style="font-size:22px;color:var(--accent)">'+(n*10)+'</b><span class="muted">/ 100 分</span></div><div class="bar"><i id="scb" style="width:'+(n*10)+'%"></i></div>'
- +CHECKS.map((c,i)=>'<label class="point"><input type="checkbox" data-check="'+i+'" '+(ui.chk[i]?'checked':'')+'><span style="flex:1">'+c[0]+'</span><span class="tiny">'+c[1]+'</span></label>').join('')
- +'<div class="row" style="margin-top:10px"><input id="wtitle" placeholder="作文题目" value="'+esc(ui.wt)+'"><input id="wlen" type="number" placeholder="字数" value="'+esc(ui.wl)+'" style="width:88px"></div>'
- +'<button class="btn pri block" data-act="savelog" style="margin-top:10px">保存这次自评</button></div>'
- +(S.logs.length?'<div class="card"><div class="h3">往次自评</div>'+S.logs.slice().reverse().slice(0,8).map(l=>'<div class="kv"><span>'+esc(l.date)+' '+esc(l.title||'未命名')+'</span><b>'+CHECKS.filter((c,i)=>l.checks[i]).length*10+' 分</b></div>').join('')+'</div>':'');
-}
+    <section class="section" aria-labelledby="workflow-title">
+      <div class="section-head">
+        <h2 id="workflow-title">一条<em>能复用</em>的工作流</h2>
+        <span class="idx">03 / WORKFLOW</span>
+      </div>
+      <div class="workflow">
+        <div class="step"><div class="n">01</div><b>判断交付</b><p>纯问卷、测评，还是问卷 + 计划？不要给报名表硬塞结果页。</p></div>
+        <div class="step"><div class="n">02</div><b>锁定需求</b><p>谁填、为什么填、填完得到什么、多长、数据去哪。</p></div>
+        <div class="step"><div class="n">03</div><b>先写结果</b><p>一句结论、2–3 个数字、2 张重点卡、3 个动作。</p></div>
+        <div class="step"><div class="n">04</div><b>单文件实现</b><p>内联资源、localStorage、移动端基线、自定义弹层。</p></div>
+        <div class="step"><div class="n">05</div><b>跑 QA</b><p>必填、分支、上限、刷新、360px、打印、控制台无报错。</p></div>
+      </div>
+    </section>
 
-/* ---------- 错题 ---------- */
-function allWrong(){
- const out=[];
- RD.articles.forEach(a=>a.questions.forEach(q=>{if(S.wrong[q.id])out.push({a,q,w:S.wrong[q.id]})}));
- return out;
-}
-function vWrong(){
- const list=allWrong(),open=list.filter(x=>!x.w.conquered).length;
- return '<div class="card"><div class="statline" style="margin-bottom:12px"><div class="metric"><b>'+list.length+'</b><span>总错题</span></div><div class="metric"><b>'+open+'</b><span>待攻克</span></div><div class="metric"><b class="g">'+(list.length-open)+'</b><span>已攻克</span></div></div>'
- +'<button class="btn pri block" data-act="randomq">随机抽一道重做</button></div>'
- +(list.length?list.map(({a,q,w})=>'<div class="card"><div class="between"><div><span class="badge '+(w.conquered?'green':'red')+'">'+(w.conquered?'已攻克':'待攻克')+'</span> <span class="badge">'+esc(q.type)+'</span></div><span class="tiny">错 '+w.count+' 次</span></div>'
- +'<div style="margin:8px 0"><b>'+esc(q.question)+'</b><div class="tiny">来自《'+esc(a.title)+'》</div></div>'
- +(ui.wshow[q.id]?'<div class="answer">'+esc(q.answer)+'</div>':'')
- +'<div class="row" style="margin-top:10px"><button class="btn sm" data-act="gotoq" data-id="'+q.id+'">重做</button><button class="btn sm" data-act="wshow" data-id="'+q.id+'">'+(ui.wshow[q.id]?'收起答案':'看答案')+'</button><button class="btn sm '+(w.conquered?'':'pri')+'" data-act="conquer" data-id="'+q.id+'">'+(w.conquered?'标为未攻克':'我攻克了')+'</button></div></div>').join('')
- :'<div class="empty">还没有错题。做阅读题后没拿满分的会自动收进来。</div>');
-}
+    <section class="install" aria-labelledby="install-title">
+      <div>
+        <h2 id="install-title">装进你的 skills 目录</h2>
+        <p>主文件是根目录的 <b>SKILL.md</b>，引用和模板在 <b>references/</b> 与 <b>assets/</b>。不需要构建。</p>
+        <p>也可以用你的 skills CLI 直接添加这个仓库。</p>
+      </div>
+      <pre class="code"><code><span class="c"># 1. 取仓库</span>
+git clone https://github.com/Tommy639/yuwen-study.git
 
-/* ---------- 我的 ---------- */
-function chart(){
- const a=S.scores.slice().sort((x,y)=>x.date.localeCompare(y.date));
- if(!a.length)return '<div class="empty">还没有成绩记录。点右上角「＋ 记分」，把每次考试分数记下来。</div>';
- const w=340,h=150,L=30,R=10,T=12,B=24;
- const lo=Math.max(0,Math.min.apply(null,a.map(x=>x.value).concat(S.target))-5);
- const hi=Math.min(S.full,Math.max.apply(null,a.map(x=>x.value).concat(S.target))+5);
- const X=i=>L+(a.length===1?(w-L-R)/2:i*(w-L-R)/(a.length-1));
- const Y=v=>T+(hi-v)/(hi-lo)*(h-T-B);
- const pts=a.map((x,i)=>X(i)+','+Y(x.value)).join(' ');
- const ty=Y(S.target);
- return '<svg viewBox="0 0 '+w+' '+h+'" style="width:100%;height:auto">'
- +'<line x1="'+L+'" y1="'+ty+'" x2="'+(w-R)+'" y2="'+ty+'" stroke="var(--accent)" stroke-width="1" stroke-dasharray="4 4" opacity=".6"/>'
- +'<text x="'+(w-R)+'" y="'+(ty-4)+'" text-anchor="end" font-size="10" fill="var(--accent)">目标 '+S.target+'</text>'
- +'<polyline points="'+pts+'" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>'
- +a.map((x,i)=>'<circle cx="'+X(i)+'" cy="'+Y(x.value)+'" r="4" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/><text x="'+X(i)+'" y="'+(Y(x.value)-10)+'" text-anchor="middle" font-size="10" fill="var(--ink)">'+x.value+'</text><text x="'+X(i)+'" y="'+(h-5)+'" text-anchor="middle" font-size="9" fill="var(--muted)">'+x.date.slice(5)+'</text>').join('')
- +'<text x="2" y="'+(T+4)+'" font-size="9" fill="var(--muted)">'+hi+'</text><text x="2" y="'+(h-B)+'" font-size="9" fill="var(--muted)">'+lo+'</text></svg>';
-}
-function vMe(){
- const doneAns=Object.keys(S.answers).length,totalQ=RD.articles.reduce((n,a)=>n+a.questions.length,0);
- return '<div class="card"><div class="between" style="margin-bottom:6px"><div class="h2" style="margin:0">成绩趋势</div><button class="btn sm" data-act="score">＋ 记一次</button></div>'+chart()+'</div>'
- +'<div class="card"><div class="h2">学习统计</div>'
- +'<div class="kv"><span>答题模板已掌握</span><b>'+Object.keys(S.tplMaster).length+' / '+RD.templates.length+'</b></div>'
- +'<div class="kv"><span>阅读题完成</span><b>'+doneAns+' / '+totalQ+'</b></div>'
- +'<div class="kv"><span>收藏的素材/金句</span><b>'+Object.keys(S.fav).length+'</b></div>'
- +'<div class="kv"><span>连续打卡</span><b>'+S.streak.n+' 天</b></div>'
- +'<div class="kv"><span>作文自评次数</span><b>'+S.logs.length+'</b></div></div>'
- +'<div class="card"><div class="h2">目标设置</div><div class="row"><div style="flex:1"><label class="field">满分</label><input id="setFull" type="number" value="'+S.full+'"></div><div style="flex:1"><label class="field">目标分</label><input id="setTarget" type="number" value="'+S.target+'"></div></div><button class="btn pri block" data-act="saveset" style="margin-top:10px">保存目标</button></div>'
- +'<div class="card"><div class="h2">成绩记录</div>'
- +(S.scores.length?S.scores.slice().sort((a,b)=>b.date.localeCompare(a.date)).map((s,i)=>'<div class="kv"><span>'+esc(s.date)+'　'+esc(s.type)+'</span><span><b>'+s.value+'</b> <button class="btn sm ghost" data-act="delscore" data-i="'+S.scores.indexOf(s)+'">删</button></span></div>').join(''):'<div class="tiny">暂无记录</div>')+'</div>'
- +'<div class="card"><div class="h2">界面配色</div><div class="wrap">'+THEMES.map(([k,n])=>'<button class="chip '+(uiTheme===k?'on':'')+'" data-theme="'+k+'">'+n+'</button>').join('')+'</div></div>'
- +'<div class="card"><div class="h2">玻璃效果</div><div class="wrap">'+[['full','完整'],['lite','省电']].map(([k,n])=>'<button class="chip '+(glass===k?'on':'')+'" data-glass="'+k+'">'+n+'</button>').join('')+'</div><div class="tiny" style="margin-top:8px">滑动不顺或手机发热时，选省电。</div></div>'
- +'<div class="card"><div class="h2">数据备份</div><div class="muted">数据只存在这台设备的浏览器里。换设备或清理缓存前先导出。</div>'
- +'<div class="row" style="margin-top:10px"><button class="btn sm" data-act="export">导出数据</button><button class="btn sm" data-act="import">导入数据</button><button class="btn sm" data-act="clear">清空</button></div></div>';
-}
+<span class="c"># 2. 放进 skills</span>
+mkdir -p ~/.dsh/skills/questionnaire-studio
+cp yuwen-study/SKILL.md ~/.dsh/skills/questionnaire-studio/
+cp -r yuwen-study/references yuwen-study/assets ~/.dsh/skills/questionnaire-studio/</code></pre>
+    </section>
 
-/* ---------- 弹层 ---------- */
-function openSheet(html){document.getElementById('sheetIn').innerHTML=html;document.getElementById('sheet').classList.add('show')}
-function closeSheet(){document.getElementById('sheet').classList.remove('show')}
-function scoreSheet(){
- openSheet('<h3>记一次考试成绩</h3><label class="field">日期</label><input id="scDate" type="date" value="'+today()+'">'
- +'<label class="field">分数</label><input id="scVal" type="number" inputmode="decimal" placeholder="例如 107">'
- +'<label class="field">考试类型</label><select id="scType"><option>月考</option><option>期中</option><option>期末</option><option>模拟</option><option>其他</option></select>'
- +'<button class="btn pri block" data-act="addscore" style="margin-top:14px">保存</button>'
- +'<button class="btn block ghost" data-act="close" style="margin-top:8px">取消</button>');
-}
-function importSheet(){
- openSheet('<h3>导入数据</h3><div class="muted">把之前导出的 JSON 全文粘贴进来，覆盖当前数据。</div><textarea id="impText" style="min-height:150px;margin-top:8px"></textarea>'
- +'<button class="btn pri block" data-act="doimport" style="margin-top:10px">确认导入</button><button class="btn block ghost" data-act="close" style="margin-top:8px">取消</button>');
-}
+    <section class="section" aria-labelledby="inside-title">
+      <div class="section-head">
+        <h2 id="inside-title">仓库里有什么</h2>
+        <span class="idx">04 / INSIDE</span>
+      </div>
+      <div class="repo-grid">
+        <div class="tree" aria-label="仓库结构">
+<b>.</b>
+├── <span class="file">SKILL.md</span>            <span class="c"># 主文件</span>
+├── README.md
+├── index.html           <span class="c"># 这个页面</span>
+├── references/
+│   ├── questionnaire-schema.md
+│   ├── design-system.md
+│   ├── study-plan-recipe.md
+│   └── qa-checklist.md
+├── assets/
+│   └── <span class="file">questionnaire-template.html</span>
+├── examples/
+│   └── yuwen-study/
+│       ├── questionnaire.html
+│       ├── plan.html
+│       └── README.md
+└── docs/                <span class="c"># 预览图</span>
+        </div>
+        <div class="repo-notes">
+          <p><b>SKILL.md</b> 是唯一需要加载的主文件：交付类型、5 个需求问题、题目规则、评分、结果页、单文件实现、移动端基线和 QA。</p>
+          <p><b>references/</b> 是深入细节：schema、设计 token、计划算法、检查清单。</p>
+          <p><b>assets/</b> 是可复制的空白模板；<b>examples/</b> 是完整的语文样例，方便对照改题。</p>
+          <p><a href="https://github.com/Tommy639/yuwen-study" target="_blank" rel="noopener">在 GitHub 看完整文件 ↗</a></p>
+        </div>
+      </div>
+    </section>
 
-/* ---------- 事件 ---------- */
-document.addEventListener('click',e=>{
- const gl=e.target.closest('button[data-glass]');if(gl){glass=gl.dataset.glass;try{localStorage.setItem('yuwen-glass',glass)}catch(err){}applyGlass();render();return}
- const th=e.target.closest('button[data-theme]');
- if(th){uiTheme=th.dataset.theme;try{localStorage.setItem('yuwen-theme',uiTheme)}catch(err){}applyTheme();render();return}
- const t=e.target.closest('[data-tab],[data-act],[data-sub]');
- if(!t){const lab=e.target.closest('[data-task]');if(lab){const task=DAILY.find(x=>x.k===lab.dataset.task);if(task){task.go();ui.top=true;render()}}return}
- if(t.dataset.tab){go(t.dataset.tab);return}
- if(t.dataset.sub){if(tab==='reading')sub.read=t.dataset.sub;else if(tab==='writing')sub.write=t.dataset.sub;go(tab);return}
- const a=t.dataset.act,id=t.dataset.id;
- if(a==='score'){scoreSheet();return}
- if(a==='close'){closeSheet();return}
- if(a==='reroll'){ui.shuffle++;save();render();return}
- if(a==='tpl'){ui.openTpl=ui.openTpl===id?'':id;if(ui.openTpl)ui.just='[data-acc="'+id+'"] .acc-body';render();return}
- if(a==='master'){S.tplMaster[id]=!S.tplMaster[id];if(S.tplMaster[id])getDay().tpl=true;checkIn();save();render();toast(S.tplMaster[id]?'已标为掌握':'已取消掌握');return}
- if(a==='art'){ui.article=+t.dataset.i;ui.reveal={};ui.top=true;render();return}
- if(a==='fold'){ui.fold=!ui.fold;render();return}
- if(a==='reveal'){ui.reveal[id]=!ui.reveal[id];if(ui.reveal[id])ui.just='#q-'+id+' .answer';render();return}
- if(a==='saveans'){
-   const ta=document.querySelector('[data-answer="'+id+'"]');
-   const hits=Array.from(document.querySelectorAll('[data-hit="'+id+'"]')).map((x,i)=>x.checked?i:-1).filter(i=>i>=0);
-   const q=findQ(id);
-   S.answers[id]={text:ta?ta.value:'',hit:hits,at:today()};const dd=getDay();dd.read=dd.read||{};dd.read[id]=1;delete ui.drafts[id];delete ui.hits[id];
-   const full=q.points.length,got=Math.round(q.score*hits.length/full*10)/10;
-   if(hits.length<full){if(!S.wrong[id])S.wrong[id]={count:0,conquered:false};S.wrong[id].count++;S.wrong[id].conquered=false;toast('自评 '+got+' 分，已收进错题本')}
-   else{toast('得分点全中')}
-   checkIn();save();render();return}
- if(a==='acc'){ui.openAcc[t.dataset.k]=!ui.openAcc[t.dataset.k];if(ui.openAcc[t.dataset.k])ui.just='[data-acc="'+t.dataset.k+'"] .acc-body';render();return}
- if(a==='fav'){S.fav[id]=!S.fav[id];if(S.fav[id]&&/^(m|q)-/.test(id)){const dd=getDay();dd.mat=dd.mat||{};dd.mat[id]=1;checkIn()}save();render();toast(S.fav[id]?'已收藏':'已取消收藏');return}
- if(a==='mfilter'){ui.writeFilter=t.dataset.t;render();return}
- if(a==='savelog'){
-   S.logs.push({date:today(),checks:Object.assign({},ui.chk),title:ui.wt,len:ui.wl});getDay().write=true;
-   ui.chk={};ui.wt='';ui.wl='';checkIn();save();toast('已保存');render();return}
- if(a==='wshow'){ui.wshow[id]=!ui.wshow[id];render();return}
- if(a==='randomq'){
-   const list=allWrong().filter(x=>!x.w.conquered);if(!list.length){toast('没有待攻克的错题');return}
-   const pick=list[Math.floor(Math.random()*list.length)];
-   ui.article=RD.articles.findIndex(x=>x.id===pick.a.id);ui.reveal[pick.q.id]=true;go('reading','实战');
-   setTimeout(()=>{const el=document.getElementById('q-'+pick.q.id);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},60);return}
- if(a==='gotoq'){
-   ui.article=RD.articles.findIndex(x=>x.id===findArticleOf(id).id);ui.reveal[id]=true;go('reading','实战');
-   setTimeout(()=>{const el=document.getElementById('q-'+id);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},60);return}
- if(a==='conquer'){S.wrong[id].conquered=!S.wrong[id].conquered;save();render();return}
- if(a==='saveset'){S.full=+document.getElementById('setFull').value||120;S.target=+document.getElementById('setTarget').value||112;save();toast('目标已更新');render();return}
- if(a==='delscore'){S.scores.splice(+t.dataset.i,1);save();render();return}
- if(a==='addscore'){
-   const v=+document.getElementById('scVal').value;
-   if(!v||v<0||v>S.full){toast('分数需在 0—'+S.full+' 之间');return}
-   S.scores.push({date:document.getElementById('scDate').value||today(),value:v,type:document.getElementById('scType').value});
-   checkIn();save();closeSheet();toast('已记下 '+v+' 分');render();return}
- if(a==='export'){
-   const txt=JSON.stringify(S);
-   openSheet('<h3>导出数据</h3><div class="muted">长按下面的文字全选复制，保存到备忘录或发给自己。</div><textarea id="expText" style="min-height:170px;margin-top:8px">'+esc(txt)+'</textarea><button class="btn block" data-act="copyexp" style="margin-top:10px">复制到剪贴板</button><button class="btn ghost block" data-act="close" style="margin-top:8px">关闭</button>');return}
- if(a==='copyexp'){
-   const el=document.getElementById('expText');el.select();
-   try{document.execCommand('copy');toast('已复制')}catch(err){toast('请手动长按复制')}return}
- if(a==='import'){importSheet();return}
- if(a==='doimport'){
-   try{const d=JSON.parse(document.getElementById('impText').value);if(!d||typeof d!=='object')throw 0;S=Object.assign(defaults(),d);save();closeSheet();toast('导入成功');render()}catch(err){toast('格式不对，请粘贴完整 JSON')}return}
- if(a==='clear'){
-   openSheet('<h3>确认清空？</h3><div class="muted">会删除所有成绩、错题、收藏和打卡记录，无法恢复。建议先导出。</div><button class="btn pri block" data-act="doclear" style="margin-top:12px">确认清空</button><button class="btn ghost block" data-act="close" style="margin-top:8px">取消</button>');return}
- if(a==='doclear'){S=defaults();save();closeSheet();toast('已清空');render();return}
-});
-function findQ(id){for(const a of RD.articles)for(const q of a.questions)if(q.id===id)return q;return{score:0,points:[]}}
-function findArticleOf(id){for(const a of RD.articles)if(a.questions.some(q=>q.id===id))return a;return RD.articles[0]}
-document.addEventListener('change',e=>{
- const t=e.target;
- if(t.dataset.hit){const id=t.dataset.hit;ui.hits[id]=Array.from(document.querySelectorAll('[data-hit="'+id+'"]')).map((x,i)=>x.checked?i:-1).filter(i=>i>=0);const q=findQ(id),g=document.getElementById('got-'+id);if(g)g.textContent='自评 '+Math.round(q.score/q.points.length*ui.hits[id].length*10)/10+' / '+q.score}
- if(t.dataset.check!==undefined){ui.chk[t.dataset.check]=t.checked;const n=Object.keys(ui.chk).filter(k=>ui.chk[k]).length;document.getElementById('scn').textContent=n*10;document.getElementById('scb').style.width=n*10+'%'}
-});
-document.addEventListener('input',e=>{
- const t=e.target;
- if(t.dataset.answer)ui.drafts[t.dataset.answer]=t.value;
- if(t.dataset.outline){S.outlines[t.dataset.outline]=t.value;if(t.value.trim().length>=10){getDay().write=true;checkIn()}saveSoon()}
- if(t.id==='wtitle')ui.wt=t.value;
- if(t.id==='wlen')ui.wl=t.value;
-});
-document.getElementById('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
-render();
-</script>
+    <section class="boundary">
+      <blockquote>结果要给<em>节奏和动作</em>，<br>不承诺分数，也不替代老师。</blockquote>
+      <span>BOUNDARY / 边界</span>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>问卷工坊 · Questionnaire Studio · MIT</span>
+    <div class="foot-links">
+      <a href="https://github.com/Tommy639/yuwen-study" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Tommy639/yuwen-study/blob/main/SKILL.md" target="_blank" rel="noopener">SKILL.md</a>
+      <a href="examples/yuwen-study/README.md">示例说明</a>
+    </div>
+  </footer>
+</div>
 </body>
 </html>
